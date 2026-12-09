@@ -11,6 +11,7 @@ import { closeRateLimitStore, connectRateLimitStore, globalLimiter } from './mid
 import path from 'path';
 import authRoutes from './routes/auth';
 import investmentRoutes from './routes/investments';
+import tradeHistoryRoutes from './routes/trade-history';
 import transactionsRoutes from './routes/transactions';
 import signalsRoutes from './routes/signals';
 import adminRoutes from './routes/admin';
@@ -29,6 +30,7 @@ import { setupAdminPresenceSocket } from './websocket/adminPresence';
 import { startAdminAccessLogJobs } from './services/adminAccessLogJobs';
 import { prisma } from './database';
 import { resolveJwtSecret } from './lib/tokens';
+import { getAllowedOrigins } from './lib/cors';
 import { AuthRequest } from './middleware/auth';
 
 const app: Express = express();
@@ -77,9 +79,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use('/api', globalLimiter);
 
 // CORS configuration
-const allowedOrigins = process.env.CORS_ORIGIN 
-  ? process.env.CORS_ORIGIN.split(',').map(o => o.trim()) 
-  : ['http://localhost:3000', 'http://localhost:5173'];
+const allowedOrigins = getAllowedOrigins(['http://localhost:3000', 'http://localhost:5173']);
 
 app.use(cors({
   origin: function (origin, callback) {
@@ -146,6 +146,7 @@ const startServer = async () => {
     // Register routes
     app.use('/api/auth', authRoutes);
     app.use('/api/investments', investmentRoutes);
+    app.use('/api/trade-history', tradeHistoryRoutes);
     app.use('/api/transactions', transactionsRoutes);
     app.use('/api/signals', signalsRoutes);
     app.use('/api/admin', adminRoutes);

@@ -7,11 +7,14 @@ const parsedMax = Number.parseInt(process.env.RATE_LIMIT_MAX || '100', 10);
 const windowMinutes = Number.isFinite(parsedWindow) && parsedWindow > 0 ? parsedWindow : 15;
 const maxRequests = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : 100;
 const redisClient = process.env.REDIS_URL ? createClient({ url: process.env.REDIS_URL }) : undefined;
+let redisConnection: Promise<unknown> | undefined;
 
 redisClient?.on('error', () => console.error('Rate-limit Redis connection error'));
 
 export const connectRateLimitStore = async () => {
-  if (redisClient && !redisClient.isOpen) await redisClient.connect();
+  if (!redisClient) return;
+  if (!redisConnection) redisConnection = redisClient.connect();
+  await redisConnection;
 };
 
 export const closeRateLimitStore = async () => {
@@ -21,7 +24,10 @@ export const closeRateLimitStore = async () => {
 export const createSharedRateLimitStore = (prefix: string) => redisClient
   ? new RedisStore({
       prefix,
-      sendCommand: (...args: string[]) => redisClient.sendCommand(args as [string, ...string[]]),
+      sendCommand: async (...args: string[]) => {
+        await connectRateLimitStore();
+        return redisClient.sendCommand(args as [string, ...string[]]);
+      },
     })
   : undefined;
 

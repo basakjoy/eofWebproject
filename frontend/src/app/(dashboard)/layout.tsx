@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useLanguage } from '@/context/LanguageContext';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher';
+import ThemeToggle from '@/components/common/ThemeToggle';
 import Link from 'next/link';
 import {
   LayoutDashboard,
@@ -81,7 +82,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (!isReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#050508] text-sm text-white/50">
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-white/50">
         {t('common.loading', 'Loading your account...')}
       </div>
     );
@@ -100,23 +101,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#050508] text-white font-sans overflow-hidden">
+    <div className="flex h-screen w-full bg-slate-50 dark:bg-[#06090F] text-slate-800 dark:text-white font-sans overflow-hidden transition-colors">
 
       {/* ══════════════════════════════════════════════════════
           SIDEBAR — Desktop
       ══════════════════════════════════════════════════════ */}
       <aside
-        className={`hidden lg:flex relative flex-col bg-[#0C0C10] border-r border-white/[0.06] transition-all duration-300 ease-in-out z-40 ${
+        className={`hidden lg:flex relative flex-col bg-white dark:bg-[#0B111C] border-r border-slate-200 dark:border-white/[0.08] transition-all duration-300 ease-in-out z-40 ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
         {/* Logo */}
-        <div className={`flex items-center h-16 border-b border-white/[0.06] shrink-0 overflow-hidden ${collapsed ? 'px-4 justify-center' : 'px-5 gap-3'}`}>
+        <div className={`flex items-center h-16 border-b border-slate-200 dark:border-white/[0.08] shrink-0 overflow-hidden ${collapsed ? 'px-4 justify-center' : 'px-5 gap-3'}`}>
           <LogoIcon size={36} />
           {!collapsed && (
             <div className="flex flex-col whitespace-nowrap animate-in fade-in slide-in-from-left-2">
-              <span className="text-[9px] font-black uppercase tracking-[0.22em] text-white/25 leading-none">Empire Of</span>
-              <span className="text-base font-black text-[#FF6B00] tracking-tight leading-snug">FOREX</span>
+              <span className="text-[9px] font-black uppercase tracking-[0.22em] text-slate-400 dark:text-white/25 leading-none">Empire Of</span>
+              <span className="text-base font-black text-primary tracking-tight leading-snug">FOREX</span>
             </div>
           )}
         </div>
@@ -140,13 +141,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       collapsed ? 'justify-center' : 'justify-start'
                     } ${
                       active
-                        ? 'bg-[#FF6B00]/10 text-[#FF6B00]'
-                        : 'text-white/40 hover:text-white/80 hover:bg-white/[0.04]'
+                        ? 'bg-primary/10 text-primary font-bold'
+                        : 'text-slate-600 dark:text-white/40 hover:text-slate-900 dark:hover:text-white/80 hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                     }`}
                   >
                     {/* Active left accent */}
                     {active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[#FF6B00] rounded-r-full" />
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full" />
                     )}
                     <item.icon className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-110 ${
                       item.isPremium && !active ? 'text-amber-400' : ''
@@ -171,7 +172,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* Collapse toggle */}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="absolute -right-3.5 top-[-14px] flex items-center justify-center w-7 h-7 bg-[#0C0C10] border border-white/[0.1] rounded-full text-white/30 hover:text-white/80 hover:border-white/20 shadow-lg transition-all"
+            className="absolute -right-3.5 top-[-14px] flex items-center justify-center w-7 h-7 bg-panel-dark border border-white/[0.1] rounded-full text-white/30 hover:text-white/80 hover:border-white/20 shadow-lg transition-all"
           >
             <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`} />
           </button>
@@ -203,7 +204,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           {/* Dropdown */}
           {userMenuOpen && !collapsed && (
-            <div className="absolute bottom-full left-3 right-3 mb-2 bg-[#111116] border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden z-50 animate-in slide-in-from-bottom-2 duration-150">
+            <div className="absolute bottom-full left-3 right-3 mb-2 bg-card-dark border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden z-50 animate-in slide-in-from-bottom-2 duration-150">
               <Link href="/profile" className="flex items-center gap-2.5 px-4 py-3 text-sm text-white/60 hover:text-white hover:bg-white/[0.04] transition-colors">
                 <User className="w-4 h-4" /> {t('userDashboard.menu.profile', 'Profile')}
               </Link>
@@ -228,14 +229,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileSidebarOpen(false)} />
-          <aside className="absolute left-0 top-0 bottom-0 w-72 bg-[#0C0C10] border-r border-white/[0.06] flex flex-col animate-in slide-in-from-left duration-200">
+          <aside className="absolute left-0 top-0 bottom-0 w-72 bg-panel-dark border-r border-white/[0.06] flex flex-col animate-in slide-in-from-left duration-200">
             {/* Header */}
             <div className="flex items-center justify-between h-16 px-5 border-b border-white/[0.06]">
               <div className="flex items-center gap-3">
                 <LogoIcon size={34} />
                 <div className="flex flex-col">
                   <span className="text-[9px] font-black uppercase tracking-[0.22em] text-white/25">Empire Of</span>
-                  <span className="text-base font-black text-[#FF6B00]">FOREX</span>
+                  <span className="text-base font-black text-primary">FOREX</span>
                 </div>
               </div>
               <button onClick={() => setMobileSidebarOpen(false)} className="p-2 text-white/30 hover:text-white transition-colors">
@@ -255,11 +256,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         href={item.url}
                         className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
                           active
-                            ? 'bg-[#FF6B00]/10 text-[#FF6B00]'
+                            ? 'bg-primary/10 text-primary'
                             : 'text-white/40 hover:text-white/80 hover:bg-white/[0.04]'
                         }`}
                       >
-                        {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[#FF6B00] rounded-r-full" />}
+                        {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full" />}
                         <item.icon className="w-[18px] h-[18px] shrink-0" />
                         <span className="text-sm font-semibold">{item.title}</span>
                         {item.isPremium && <span className="ml-auto text-[9px] font-black text-amber-400">VIP</span>}
@@ -289,51 +290,48 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* ══════════════════════════════════════════════════════
           MAIN CONTENT
       ══════════════════════════════════════════════════════ */}
-      <main className="flex-1 flex flex-col min-w-0 bg-[#050508] overflow-hidden">
+      <main className="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-[#06090F] overflow-hidden">
 
         {/* Top Header */}
-        <header className="flex items-center justify-between h-16 px-4 sm:px-6 bg-[#0C0C10]/80 backdrop-blur-xl border-b border-white/[0.06] sticky top-0 z-30 shrink-0">
+        <header className="flex items-center justify-between h-16 px-4 sm:px-6 bg-white/90 dark:bg-[#0B111C]/90 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.08] sticky top-0 z-30 shrink-0">
           <div className="flex items-center gap-3">
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileSidebarOpen(true)}
-              className="lg:hidden p-2 text-white/40 hover:text-white transition-colors"
+              className="lg:hidden p-2 text-slate-600 dark:text-white/40 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
             {/* Breadcrumb */}
             <nav className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest">
-              <span className="text-white/20">{t('nav.menu', 'Pages')}</span>
-              <ChevronRight className="w-3 h-3 text-white/10" />
-              <span className="text-white/70">{getPageTitle(pathname, t)}</span>
+              <span className="text-slate-400 dark:text-white/20">{t('nav.menu', 'Pages')}</span>
+              <ChevronRight className="w-3 h-3 text-slate-300 dark:text-white/10" />
+              <span className="text-slate-800 dark:text-white/80">{getPageTitle(pathname, t)}</span>
             </nav>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
+            <ThemeToggle />
             {/* Search */}
             <div className="relative hidden md:flex items-center">
-              <Search className="absolute left-3 w-3.5 h-3.5 text-white/20" />
+              <Search className="absolute left-3 w-3.5 h-3.5 text-slate-400 dark:text-white/20" />
               <input
                 type="text"
                 placeholder={t('common.search', 'Search...')}
-                className="bg-white/[0.04] border border-white/[0.06] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder:text-white/20 w-44 lg:w-52 focus:outline-none focus:border-[#FF6B00]/30 focus:bg-white/[0.06] transition-all"
+                className="bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-white/20 w-44 lg:w-52 focus:outline-none focus:border-primary/40 focus:bg-white dark:focus:bg-white/[0.06] transition-all"
               />
             </div>
             {/* Notification bell */}
-            <button className="relative p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] text-white/40 hover:text-white hover:border-white/[0.12] transition-all">
+            <button className="relative p-2 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] text-slate-600 dark:text-white/40 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/[0.12] transition-all">
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#FF6B00] rounded-full" />
-            </button>
-            {/* Activity */}
-            <button className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] text-white/40 hover:text-white hover:border-white/[0.12] transition-all hidden sm:block">
-              <Activity className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-primary rounded-full" />
             </button>
             {/* Avatar */}
             <img
               src={displayUser.avatar}
               alt="User"
-              className="w-8 h-8 rounded-xl border border-white/10 cursor-pointer hover:border-[#FF6B00]/40 transition-colors"
+              className="w-8 h-8 rounded-xl border border-slate-200 dark:border-white/10 cursor-pointer hover:border-primary/40 transition-colors"
             />
           </div>
         </header>

@@ -6,12 +6,15 @@ import {
   ArrowDownUp,
   LoaderCircle,
   PiggyBank,
+  Plus,
   RefreshCw,
   Search,
   TrendingUp,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { adminApi } from '@/lib/adminApi';
 import investmentApi from '@/lib/investmentApi';
+import { useAuthStore } from '@/store/authStore';
 
 const PAGE_SIZE = 25;
 const investmentStatuses = ['active', 'paused', 'completed', 'cancelled'] as const;
@@ -33,6 +36,13 @@ interface InvestmentResponse {
   data?: InvestmentRecord[];
   total?: number;
   message?: string;
+}
+
+interface InvestorOption {
+  id: string;
+  name: string;
+  email: string | null;
+  role: string;
 }
 
 const money = (value: number | string): string =>
@@ -71,9 +81,19 @@ const isInvestmentStatus = (value: string): value is (typeof investmentStatuses)
   investmentStatuses.some((status) => status === value);
 
 export default function InvestmentControls() {
+  const currentUser = useAuthStore((state) => state.user);
+  const isSuperAdmin = currentUser?.role === 'super_admin'
+    || currentUser?.adminScope?.toUpperCase() === 'SUPER_ADMIN';
   const [investments, setInvestments] = useState<InvestmentRecord[]>([]);
+  const [investors, setInvestors] = useState<InvestorOption[]>([]);
+  const [investorsOffset, setInvestorsOffset] = useState(0);
+  const [investorsTotal, setInvestorsTotal] = useState(0);
   const [profitInputs, setProfitInputs] = useState<Record<string, string>>({});
   const [statusInputs, setStatusInputs] = useState<Record<string, InvestmentStatus>>({});
+  const [showCreateFund, setShowCreateFund] = useState(false);
+  const [investorsLoading, setInvestorsLoading] = useState(false);
+  const [fundSaving, setFundSaving] = useState(false);
+  const [fundForm, setFundForm] = useState({ userId: '', amount: '', plan: '', roiPercent: '' });
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
   const [offset, setOffset] = useState(0);
@@ -82,14 +102,14 @@ export default function InvestmentControls() {
   const [error, setError] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const loadInvestments = useCallback(async () => {
+  const loadInvestments = useCallback(async (filters?: { status?: string; offset?: number }) => {
     setLoading(true);
     setError('');
     try {
       const response = await investmentApi.getAllInvestments({
-        status: statusFilter || undefined,
+        status: (filters?.status ?? statusFilter) || undefined,
         limit: PAGE_SIZE,
-        offset,
+        offset: filters?.offset ?? offset,
       }) as InvestmentResponse;
       if (!response.success) throw new Error(response.message || 'Unable to load investments.');
 
@@ -156,8 +176,71 @@ export default function InvestmentControls() {
     }
   };
 
+  const loadInvestorOptions = async (requestedOffset: number, preserveSelection = false) => {
+    setInvestorsLoading(true);
+    try {
+      const response = await adminApi.getAllUsers({ limit: 100, offset: requestedOffset });
+      const rows = Array.isArray(response?.data) ? response.data as InvestorOption[] : [];
+      const eligibleInvestors = rows.filter((user) => user.role.toLowerCase() === 'investor');
+      setInvestors(eligibleInvestors);
+      setInvestorsOffset(requestedOffset);
+      setInvestorsTotal(response?.total ?? rows.length);
+      setFundForm((current) => ({
+        ...current,
+        userId: preserveSelection && eligibleInvestors.some((user) => user.id === current.userId)
+          ? current.userId
+          : eligibleInvestors[0]?.id ?? '',
+      }));
+    } catch (cause) {
+      toast.error(errorMessage(cause));
+    } finally {
+      setInvestorsLoading(false);
+    }
+  };
+
+  const openCreateFund = async () => {
+    setShowCreateFund(true);
+    setFundForm({ userId: '', amount: '', plan: '', roiPercent: '' });
+    await loadInvestorOptions(0);
+  };
+
+  const createFund = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const amount = Number(fundForm.amount);
+    const roiPercent = Number(fundForm.roiPercent);
+    if (!Number.isFinite(amount) || amount < 100 || amount > 10_000_000) {
+      toast.error('Fund amount must be between $100 and $10,000,000.');
+      return;
+    }
+    if (isSuperAdmin && fundForm.roiPercent !== '' && (!Number.isFinite(roiPercent) || roiPercent < 0 || roiPercent > 100)) {
+      toast.error('ROI percentage must be between 0 and 100.');
+      return;
+    }
+
+    setFundSaving(true);
+    try {
+      const response = await investmentApi.createManualInvestment({
+        userId: fundForm.userId,
+        amount,
+        plan: fundForm.plan.trim(),
+        ...(isSuperAdmin && fundForm.roiPercent !== '' ? { roiPercent } : {}),
+      });
+      if (!response?.success) throw new Error(response?.message || 'Unable to create fund.');
+      toast.success('Investor fund created.');
+      setShowCreateFund(false);
+      setFundForm({ userId: '', amount: '', plan: '', roiPercent: '' });
+      setStatusFilter('');
+      setOffset(0);
+      await loadInvestments({ status: '', offset: 0 });
+    } catch (cause) {
+      toast.error(errorMessage(cause));
+    } finally {
+      setFundSaving(false);
+    }
+  };
+
   return (
-    <div className="min-h-full bg-[#080b12] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
+    <div className="min-h-full bg-panel-dark px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -173,15 +256,25 @@ export default function InvestmentControls() {
               Changes are applied per investment.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadInvestments()}
-            disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-slate-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            Refresh
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void openCreateFund()}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amber-300 px-4 text-sm font-semibold text-slate-950 transition hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Create fund
+            </button>
+            <button
+              type="button"
+              onClick={() => void loadInvestments()}
+              disabled={loading}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-slate-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Refresh
+            </button>
+          </div>
         </header>
 
         <section aria-label="Investment summary" className="grid gap-3 sm:grid-cols-3">
@@ -190,7 +283,7 @@ export default function InvestmentControls() {
             { label: 'Active on this page', value: activeOnPage.toLocaleString(), icon: TrendingUp },
             { label: 'Principal on this page', value: money(investedOnPage), icon: ArrowDownUp },
           ].map(({ label, value, icon: Icon }) => (
-            <div key={label} className="rounded-xl border border-white/10 bg-[#0b1019] p-4">
+            <div key={label} className="rounded-xl border border-white/10 bg-panel-dark p-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
                 <Icon className="h-4 w-4 text-amber-300" aria-hidden="true" />
@@ -217,7 +310,7 @@ export default function InvestmentControls() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search user, plan, ID"
-                  className="min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 sm:w-56"
+                  className="min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 sm:w-56"
                 />
               </label>
               <label>
@@ -228,7 +321,7 @@ export default function InvestmentControls() {
                     setOffset(0);
                     setStatusFilter(event.target.value);
                   }}
-                  className="min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] px-3 text-sm text-slate-200 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 sm:w-44"
+                  className="min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-slate-200 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 sm:w-44"
                 >
                   <option value="">All statuses</option>
                   {investmentStatuses.map((status) => (
@@ -299,23 +392,31 @@ export default function InvestmentControls() {
                         {money(investment.roi)}
                       </td>
                       <td className="px-4 py-3">
-                        <label className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min={0}
-                            max={100}
-                            step={0.1}
-                            inputMode="decimal"
-                            aria-label={`ROI percentage for ${investment.user?.name || investment.userId}`}
-                            value={profitInputs[investment.id] ?? '0'}
-                            onChange={(event) => setProfitInputs((current) => ({
-                              ...current,
-                              [investment.id]: event.target.value,
-                            }))}
-                            className="min-h-10 w-24 rounded-md border border-white/10 bg-[#0b1019] px-2.5 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
-                          />
-                          <span className="text-xs text-slate-500">%</span>
-                        </label>
+                        {isSuperAdmin ? (
+                          <label className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              step={0.1}
+                              inputMode="decimal"
+                              aria-label={`ROI percentage for ${investment.user?.name || investment.userId}`}
+                              value={profitInputs[investment.id] ?? '0'}
+                              onChange={(event) => setProfitInputs((current) => ({
+                                ...current,
+                                [investment.id]: event.target.value,
+                              }))}
+                              className="min-h-10 w-24 rounded-md border border-white/10 bg-panel-dark px-2.5 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                            />
+                            <span className="text-xs text-slate-500">%</span>
+                          </label>
+                        ) : (
+                          <span className="text-slate-300">
+                            {Number(investment.amount) > 0
+                              ? `${(Number(investment.roi) / Number(investment.amount) * 100).toFixed(2)}%`
+                              : '0.00%'}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <label>
@@ -329,12 +430,12 @@ export default function InvestmentControls() {
                             className={`min-h-9 rounded-full border px-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-300/30 ${statusClass[selectedStatus] ?? 'border-white/10 bg-white/[0.04] text-slate-300'}`}
                           >
                             {!isInvestmentStatus(selectedStatus) && (
-                              <option value={selectedStatus} className="bg-[#0b1019] text-slate-100">
+                              <option value={selectedStatus} className="bg-panel-dark text-slate-100">
                                 {selectedStatus}
                               </option>
                             )}
                             {investmentStatuses.map((status) => (
-                              <option key={status} value={status} className="bg-[#0b1019] text-slate-100">
+                              <option key={status} value={status} className="bg-panel-dark text-slate-100">
                                 {status.charAt(0).toUpperCase() + status.slice(1)}
                               </option>
                             ))}
@@ -389,6 +490,137 @@ export default function InvestmentControls() {
           </div>
         </section>
       </div>
+      {showCreateFund && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={createFund}
+            className="w-full max-w-lg space-y-4 rounded-2xl border border-white/10 bg-panel-dark p-6 shadow-2xl shadow-black/60"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold text-white">Create investor fund</h2>
+                <p className="mt-1 text-sm text-slate-400">Create a new investment for an existing investor account.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateFund(false)}
+                aria-label="Close create fund form"
+                className="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                ×
+              </button>
+            </div>
+
+            <label className="block text-sm text-slate-300">
+              Investor
+              <select
+                required
+                value={fundForm.userId}
+                disabled={investorsLoading || investors.length === 0}
+                onChange={(event) => setFundForm((current) => ({ ...current, userId: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20 disabled:opacity-60"
+              >
+                {investorsLoading ? (
+                  <option value="">Loading investors…</option>
+                ) : investors.length === 0 ? (
+                  <option value="">No investor accounts found</option>
+                ) : (
+                  investors.map((investor) => (
+                    <option key={investor.id} value={investor.id}>
+                      {investor.name}{investor.email ? ` (${investor.email})` : ''}
+                    </option>
+                  ))
+                )}
+              </select>
+            </label>
+            {investorsTotal > 100 && (
+              <div className="flex items-center justify-between text-xs text-slate-500">
+                <span>
+                  Accounts {investorsOffset + 1}–{Math.min(investorsOffset + 100, investorsTotal)} of {investorsTotal}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={investorsLoading || investorsOffset === 0}
+                    onClick={() => void loadInvestorOptions(Math.max(0, investorsOffset - 100), true)}
+                    className="rounded border border-white/10 px-2 py-1 disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={investorsLoading || investorsOffset + 100 >= investorsTotal}
+                    onClick={() => void loadInvestorOptions(investorsOffset + 100, true)}
+                    className="rounded border border-white/10 px-2 py-1 disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <label className="block text-sm text-slate-300">
+              Amount
+              <input
+                required
+                type="number"
+                min={100}
+                max={10_000_000}
+                step="0.01"
+                value={fundForm.amount}
+                onChange={(event) => setFundForm((current) => ({ ...current, amount: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+              />
+            </label>
+
+            <label className="block text-sm text-slate-300">
+              Fund / plan name
+              <input
+                required
+                maxLength={100}
+                value={fundForm.plan}
+                onChange={(event) => setFundForm((current) => ({ ...current, plan: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+              />
+            </label>
+
+            {isSuperAdmin ? (
+              <label className="block text-sm text-slate-300">
+                ROI (%)
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="0.1"
+                  value={fundForm.roiPercent}
+                  onChange={(event) => setFundForm((current) => ({ ...current, roiPercent: event.target.value }))}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                />
+              </label>
+            ) : (
+              <p className="text-xs text-slate-500">New funds start at 0% ROI. Only a super admin can set ROI.</p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowCreateFund(false)}
+                className="min-h-11 rounded-lg border border-white/10 px-4 text-sm font-medium text-slate-300 hover:bg-white/[0.06]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={fundSaving || investorsLoading || investors.length === 0}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amber-300 px-4 text-sm font-semibold text-slate-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {fundSaving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {fundSaving ? 'Creating…' : 'Create fund'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

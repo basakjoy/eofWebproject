@@ -155,7 +155,7 @@ export default function NewArticlePage() {
           {/* Content area */}
           <div className="min-h-[500px]">
             {preview ? (
-              <div className="bg-white dark:bg-[#0d1929] border border-gray-200 dark:border-slate-800 rounded-2xl p-8 min-h-[500px]">
+              <div className="bg-white dark:bg-card-dark border border-gray-200 dark:border-slate-800 rounded-2xl p-8 min-h-[500px]">
                 {form.content ? (
                   <MarkdownPreview content={form.content} />
                 ) : (
@@ -168,7 +168,7 @@ export default function NewArticlePage() {
                 onChange={e => setForm({ ...form, content: e.target.value })}
                 rows={24}
                 placeholder={`# Start writing your article...\n\n## Introduction\nYour introduction here.\n\n## Section 1\nContent goes here.\n\n- Bullet point 1\n- Bullet point 2\n\n> Important quote or callout\n\n## Conclusion\nWrap up your article.`}
-                className="w-full bg-white dark:bg-[#0d1929] border border-gray-200 dark:border-slate-800 rounded-2xl px-6 py-5 text-sm font-mono text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none placeholder:text-gray-300 dark:placeholder:text-slate-700 min-h-[500px] leading-relaxed"
+                className="w-full bg-white dark:bg-card-dark border border-gray-200 dark:border-slate-800 rounded-2xl px-6 py-5 text-sm font-mono text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none placeholder:text-gray-300 dark:placeholder:text-slate-700 min-h-[500px] leading-relaxed"
               />
             )}
           </div>

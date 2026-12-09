@@ -69,7 +69,7 @@ export default function SignalAnalyticsOverview() {
   const [timeRange, setTimeRange] = useState<'1W' | '1M' | '3M' | 'ALL'>('3M');
 
   const assetDistribution = [
-    { name: t('tradingSignals.forexPairs', 'Forex Pairs'), value: 55, color: '#ff6b00' },
+    { name: t('tradingSignals.forexPairs', 'Forex Pairs'), value: 55, color: 'var(--color-primary)' },
     { name: t('tradingSignals.goldMetals', 'Gold & Metals'), value: 25, color: '#edc157' },
     { name: t('tradingSignals.cryptoAssets', 'Crypto Assets'), value: 20, color: '#343539' },
   ];
@@ -129,7 +129,7 @@ export default function SignalAnalyticsOverview() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 relative z-10">
             <div>
               <h3 className="text-base font-semibold text-white flex items-center gap-2">
-                <Activity className="w-4 h-4 text-[#FF6B00]" />
+                <Activity className="w-4 h-4 text-primary" />
                 {t('tradingSignals.cumulativeGrowth', 'Cumulative Pips Growth')}
               </h3>
               <p className="text-xs text-zinc-400 mt-1">{t('tradingSignals.netProfitAccumulation', 'Net profit accumulation over time')}</p>
@@ -164,8 +164,8 @@ export default function SignalAnalyticsOverview() {
               <AreaChart data={pipsHistoryData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="pipsGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ff6b00" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#ff6b00" stopOpacity={0.0}/>
+                    <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0.0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
@@ -181,11 +181,11 @@ export default function SignalAnalyticsOverview() {
                   <Area 
                   type="monotone" 
                   dataKey="pips" 
-                  stroke="#ff6b00" 
+                  stroke="var(--color-primary)"
                   strokeWidth={2}
                   fillOpacity={1} 
                   fill="url(#pipsGradient)" 
-                  activeDot={{ r: 6, fill: '#ff6b00', stroke: '#18181b', strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: 'var(--color-primary)', stroke: '#18181b', strokeWidth: 2 }}
                   animationDuration={1500}
                 />
               </AreaChart>
@@ -197,7 +197,7 @@ export default function SignalAnalyticsOverview() {
         <motion.div variants={itemVariants} className="min-w-0 border border-white/10 rounded-lg p-6 shadow-sm flex flex-col hover:border-amber-300/30 transition-colors liquid-panel glass-card">
           <div className="mb-2">
             <h3 className="text-base font-semibold text-white flex items-center gap-2">
-              <PieChartIcon className="w-4 h-4 text-[#FF8C33]" />
+              <PieChartIcon className="w-4 h-4 text-brand-sage" />
               {t('tradingSignals.assetAllocation', 'Asset Allocation')}
             </h3>
             <p className="text-xs text-zinc-400 mt-1">{t('tradingSignals.signalDistribution', 'Signal distribution by market')}</p>
@@ -266,7 +266,7 @@ export default function SignalAnalyticsOverview() {
       <motion.div variants={itemVariants} className="border border-white/10 rounded-lg p-6 shadow-sm liquid-panel glass-card">
         <div className="mb-6">
           <h3 className="text-base font-semibold text-white flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-[#FF6B00]" />
+            <BarChart3 className="w-4 h-4 text-primary" />
             {t('tradingSignals.performanceByInstrument', 'Performance by Instrument')}
           </h3>
           <p className="text-xs text-zinc-400 mt-1">{t('tradingSignals.winLossRatioTopSymbols', 'Win/Loss ratio for the top traded symbols')}</p>
@@ -284,7 +284,7 @@ export default function SignalAnalyticsOverview() {
                 itemStyle={{ fontSize: '14px' }}
                 labelStyle={{ color: '#a1a1aa', fontSize: '12px', marginBottom: '4px' }}
               />
-              <Bar dataKey="wins" name="Wins" fill="#ff6b00" radius={[2, 2, 0, 0]} maxBarSize={40} animationDuration={1200} />
+              <Bar dataKey="wins" name="Wins" fill="var(--color-primary)" radius={[2, 2, 0, 0]} maxBarSize={40} animationDuration={1200} />
               <Bar dataKey="losses" name="Losses" fill="#ffb3b5" radius={[2, 2, 0, 0]} maxBarSize={40} animationDuration={1200} />
             </BarChart>
           </ResponsiveContainer>

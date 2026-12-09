@@ -158,7 +158,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50 font-poppins">
-      <div className="w-full max-w-md bg-[#0C0C10] text-white rounded-3xl shadow-2xl border border-white/10 overflow-hidden">
+      <div className="w-full max-w-md bg-panel-dark text-white rounded-3xl shadow-2xl border border-white/10 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/10">
           <div className="flex gap-4">
@@ -169,7 +169,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
               }}
               className={`pb-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'signup'
-                  ? 'text-[#FF6B00] border-b-2 border-[#FF6B00]'
+                  ? 'text-primary border-b-2 border-primary'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -182,7 +182,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
               }}
               className={`pb-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'login'
-                  ? 'text-[#FF6B00] border-b-2 border-[#FF6B00]'
+                  ? 'text-primary border-b-2 border-primary'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -247,7 +247,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                     <select
                       value={countryCode}
                       onChange={(e) => setCountryCode(e.target.value)}
-                      className="px-3 py-2 rounded-xl border border-white/10 bg-[#161622] text-white text-xs font-medium min-w-max outline-none"
+                      className="px-3 py-2 rounded-xl border border-white/10 bg-elevated-dark text-white text-xs font-medium min-w-max outline-none"
                     >
                       {COUNTRY_CODES.map((item) => (
                         <option key={item.code} value={item.code} className="bg-zinc-900 text-white">
@@ -294,7 +294,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                       onClick={() => setUserType('user')}
                       className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
                         userType === 'user'
-                          ? 'bg-[#FF6B00] text-white shadow-md'
+                          ? 'bg-primary text-white shadow-md'
                           : 'bg-white/5 text-zinc-400 hover:text-white'
                       }`}
                     >
@@ -305,7 +305,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                       onClick={() => setUserType('investor')}
                       className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
                         userType === 'investor'
-                          ? 'bg-[#FF6B00] text-white shadow-md'
+                          ? 'bg-primary text-white shadow-md'
                           : 'bg-white/5 text-zinc-400 hover:text-white'
                       }`}
                     >
@@ -314,7 +314,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                   </div>
                 </div>
 
-                <Button type="submit" loading={loading} className="w-full bg-[#FF6B00] hover:bg-[#FF8A00] text-white py-3 rounded-xl font-bold">
+                <Button type="submit" loading={loading} className="w-full bg-primary hover:bg-brand-sage text-white py-3 rounded-xl font-bold">
                   {t('auth.createFreeAccount', 'Create an account')}
                 </Button>
 
@@ -324,7 +324,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                     <div className="w-full border-t border-white/10"></div>
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="px-2 bg-[#0C0C10] text-zinc-500 uppercase">{t('auth.orSignUpWith', 'Or sign up with')}</span>
+                    <span className="px-2 bg-panel-dark text-zinc-500 uppercase">{t('auth.orSignUpWith', 'Or sign up with')}</span>
                   </div>
                 </div>
 
@@ -340,10 +340,10 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                 </div>
 
                 <label className="flex items-center gap-2 text-xs pt-2 cursor-pointer">
-                  <input type="checkbox" className="w-4 h-4 rounded accent-[#FF6B00]" required />
+                  <input type="checkbox" className="w-4 h-4 rounded accent-primary" required />
                   <span className="text-zinc-400">
                     {t('auth.termsAgreement', 'I accept the Terms and Conditions')}{' '}
-                    <Link href={getLocalizedPath('/terms-of-service', locale)} className="text-[#FF6B00] hover:underline">
+                    <Link href={getLocalizedPath('/terms-of-service', locale)} className="text-primary hover:underline">
                       {t('footer.termsOfService', 'Terms & Conditions')}
                     </Link>
                   </span>
@@ -383,16 +383,16 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-4 h-4 rounded accent-[#FF6B00]"
+                      className="w-4 h-4 rounded accent-primary"
                     />
                     <span>{t('auth.rememberEmail', 'Remember me')}</span>
                   </label>
-                  <Link href="/forgot-password" className="text-[#FF6B00] hover:underline">
+                  <Link href="/forgot-password" className="text-primary hover:underline">
                     {t('auth.forgotPassword', 'Forgot password?')}
                   </Link>
                 </div>
 
-                <Button type="submit" loading={loading} className="w-full bg-[#FF6B00] hover:bg-[#FF8A00] text-white py-3 rounded-xl font-bold">
+                <Button type="submit" loading={loading} className="w-full bg-primary hover:bg-brand-sage text-white py-3 rounded-xl font-bold">
                   {t('auth.signIn', 'Sign In')}
                 </Button>
 
@@ -402,7 +402,7 @@ export default function AuthModal({ initialTab = 'signup', onClose }: AuthModalP
                     <div className="w-full border-t border-white/10"></div>
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="px-2 bg-[#0C0C10] text-zinc-500 uppercase">{t('auth.orSignInWith', 'Or sign in with')}</span>
+                    <span className="px-2 bg-panel-dark text-zinc-500 uppercase">{t('auth.orSignInWith', 'Or sign in with')}</span>
                   </div>
                 </div>
 

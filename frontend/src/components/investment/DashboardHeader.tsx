@@ -19,7 +19,7 @@ const colors = useThemeColors();
                 </div>
                 <div>
                     <a href="/home">
-                        <h1 className="font-display text-lg sm:text-xl font-semibold leading-tight transition-colors duration-300" style={{ color: colors.text.primary }}>Empire of <span style={{ background: "linear-gradient(135deg, #0D73ED 0%, #0A5CB8 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Forex</span>
+                        <h1 className="font-display text-lg sm:text-xl font-semibold leading-tight transition-colors duration-300" style={{ color: colors.text.primary }}>Empire of <span style={{ background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary) 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Forex</span>
                         </h1>
                     </a>
                     <p className="text-[10px] sm:text-xs transition-colors duration-300" style={{ color: colors.text.secondary }}>Investment Dashboard</p>
@@ -48,7 +48,7 @@ const colors = useThemeColors();
                         <p className="text-xs transition-colors duration-300" style={{ color: colors.text.secondary }}>Investor Account</p>
                     </div>
 
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(to bottom right, rgba(13, 115, 237, 0.8), #0D73ED)" }}>
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(to bottom right, rgba(var(--rgb-primary), 0.8), var(--color-primary))" }}>
                         <User className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
                 </div>

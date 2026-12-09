@@ -32,14 +32,14 @@ export default function FeaturedToolsSection() {
   ];
 
   return (
-    <section className="py-24 bg-[#050508] relative z-10">
+    <section className="py-24 bg-background relative z-10">
       <div className="max-w-site mx-auto px-6 space-y-16">
         
         {/* Top Header */}
         <div className="space-y-4 text-center max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-gray-300">
             <span>Our Features</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
           </div>
 
           <h2 className="text-4xl sm:text-5xl font-semibold text-white tracking-tight leading-tight">
@@ -56,13 +56,13 @@ export default function FeaturedToolsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1 }}
-              className="rounded-3xl bg-[#111116]/70 border border-white/10 p-7 space-y-6 hover:border-[#FF6B00]/40 transition-all group overflow-hidden shadow-2xl relative"
+              className="rounded-3xl bg-card-dark/70 border border-white/10 p-7 space-y-6 hover:border-primary/40 transition-all group overflow-hidden shadow-2xl relative"
             >
               {/* Fiery ambient card top glow on hover */}
-              <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#FF6B00]/10 rounded-full blur-3xl group-hover:bg-[#FF6B00]/25 transition-all" />
+              <div className="absolute -top-12 -right-12 w-48 h-48 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/25 transition-all" />
 
               <div className="space-y-2 relative z-10">
-                <h3 className="text-xl font-semibold text-white group-hover:text-[#FF6B00] transition-colors">
+                <h3 className="text-xl font-semibold text-white group-hover:text-primary transition-colors">
                   {card.title}
                 </h3>
                 <p className="text-xs text-[#8E8E93] leading-relaxed font-normal">
@@ -84,7 +84,7 @@ export default function FeaturedToolsSection() {
                       {[30, 45, 35, 60, 50, 75, 65, 90, 80, 100].map((v, i) => (
                         <div 
                           key={i} 
-                          className="flex-1 bg-gradient-to-t from-[#FF3D00] to-[#FF6B00] rounded-t-sm"
+                          className="flex-1 bg-gradient-to-t from-brand-deep to-primary rounded-t-sm"
                           style={{ height: `${v}%` }} 
                         />
                       ))}

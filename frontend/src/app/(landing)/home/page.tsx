@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import IntroSection from '@/components/landing/IntroSection';
+import TradeHistorySection from '@/components/landing/TradeHistorySection';
 import KeyMetrics from '@/components/landing/KeyMetrics';
 import BrokerTrustSection from '@/components/landing/BrokerTrustSection';
 import LiveSignalsSection from '@/components/landing/LiveSignalsSection';
@@ -41,39 +41,19 @@ import RiskCalculatorModal from '@/components/signals/RiskCalculatorModal';
 import { useLanguage } from '@/context/LanguageContext';
 import { getDashboardPath, isAdminRole } from '@/lib/authUtils';
 
-function SectionReveal({
+function HomeSection({
   children,
   overlap = false,
 }: {
   children: React.ReactNode;
   overlap?: boolean;
 }) {
-  const shouldReduceMotion = useReducedMotion();
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [48, -48]);
-  const opacity = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.85, 1],
-    [0.72, 1, 1, 0.72],
-  );
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.985, 1, 0.985]);
-
   return (
-    <motion.div
-      ref={sectionRef}
-      style={{
-        y: shouldReduceMotion ? 0 : y,
-        opacity: shouldReduceMotion ? 1 : opacity,
-        scale: shouldReduceMotion ? 1 : scale,
-      }}
+    <div
       className={overlap ? 'relative z-20 -mt-10 sm:-mt-14' : 'relative'}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -112,7 +92,7 @@ export default function HomePage() {
 
   if (isAuthenticated && user) {
     return (
-      <div className="w-full min-h-screen pt-24 pb-16 bg-[#030305] text-white font-poppins selection:bg-[#FF6B00] selection:text-white relative overflow-hidden">
+      <div className="w-full min-h-screen pt-24 pb-16 bg-background text-white font-poppins selection:bg-primary selection:text-white relative overflow-hidden">
         
         {/* Dynamic Background Mesh Gradients */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[500px] pointer-events-none z-0">
@@ -253,7 +233,7 @@ export default function HomePage() {
             {/* Dashboard Card */}
             <Link
               href={getDashboardPath(user)}
-              className="group relative p-8 rounded-3xl bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 hover:border-fiery-orange/50 transition-all hover:shadow-[0_8px_32px_rgba(255,107,0,0.15)] overflow-hidden"
+              className="group relative p-8 rounded-3xl bg-panel-dark/60 backdrop-blur-xl border border-white/10 hover:border-fiery-orange/50 transition-all hover:shadow-[0_8px_32px_rgba(var(--rgb-primary), 0.15)] overflow-hidden"
             >
               <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <div className="flex items-start justify-between mb-4">
@@ -275,7 +255,7 @@ export default function HomePage() {
             {/* Profile Card */}
             <Link
               href="/profile"
-              className="group relative p-8 rounded-3xl bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 hover:border-fiery-orange/50 transition-all hover:shadow-[0_8px_32px_rgba(255,107,0,0.15)] overflow-hidden"
+              className="group relative p-8 rounded-3xl bg-panel-dark/60 backdrop-blur-xl border border-white/10 hover:border-fiery-orange/50 transition-all hover:shadow-[0_8px_32px_rgba(var(--rgb-primary), 0.15)] overflow-hidden"
             >
               <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <div className="flex items-start justify-between mb-4">
@@ -293,7 +273,7 @@ export default function HomePage() {
             {/* Settings Card */}
             <Link
               href="/settings"
-              className="group relative p-8 rounded-3xl bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 hover:border-fiery-orange/50 transition-all hover:shadow-[0_8px_32px_rgba(255,107,0,0.15)] overflow-hidden"
+              className="group relative p-8 rounded-3xl bg-panel-dark/60 backdrop-blur-xl border border-white/10 hover:border-fiery-orange/50 transition-all hover:shadow-[0_8px_32px_rgba(var(--rgb-primary), 0.15)] overflow-hidden"
             >
               <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <div className="flex items-start justify-between mb-4">
@@ -312,7 +292,7 @@ export default function HomePage() {
           {/* Account Detail Info Grid */}
           <div className="grid md:grid-cols-2 gap-6">
             
-            <div className="p-6 rounded-3xl bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 relative overflow-hidden">
+            <div className="p-6 rounded-3xl bg-panel-dark/60 backdrop-blur-xl border border-white/10 relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-fiery-orange" />
@@ -329,7 +309,7 @@ export default function HomePage() {
                     <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                       isAdminRole(user.role)
                         ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' 
-                        : 'bg-[#FF6B00]/20 text-[#FF6B00] border border-fiery-orange/30'
+                        : 'bg-primary/20 text-primary border border-fiery-orange/30'
                     }`}>
                       {user.role} Tier
                     </span>
@@ -338,7 +318,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 relative overflow-hidden">
+            <div className="p-6 rounded-3xl bg-panel-dark/60 backdrop-blur-xl border border-white/10 relative overflow-hidden">
               <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
               <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
                 <BarChart3 className="w-4 h-4 text-fiery-amber" />
@@ -390,15 +370,16 @@ export default function HomePage() {
 
   // Non-authenticated landing layout
   return (
-    <div className="w-full min-h-screen bg-[#030305] font-poppins selection:bg-[#FF6B00] selection:text-white">
+    <div className="w-full min-h-screen bg-background font-poppins selection:bg-primary selection:text-white">
       <IntroSection />
-      <SectionReveal overlap><KeyMetrics /></SectionReveal>
-      <SectionReveal><BrokerTrustSection /></SectionReveal>
-      <SectionReveal><PaymentMethodsSection /></SectionReveal>
-      <SectionReveal><LiveSignalsSection /></SectionReveal>
-      <SectionReveal overlap><PremiumAccountSection /></SectionReveal>
-      <SectionReveal><TestimonialsSection /></SectionReveal>
-      <SectionReveal><FinalCTASection /></SectionReveal>
+      <HomeSection><TradeHistorySection /></HomeSection>
+      <HomeSection ><KeyMetrics /></HomeSection>
+      <HomeSection><BrokerTrustSection /></HomeSection>
+      <HomeSection><PaymentMethodsSection /></HomeSection>
+      <HomeSection><LiveSignalsSection /></HomeSection>
+      <HomeSection ><PremiumAccountSection /></HomeSection>
+      <HomeSection><TestimonialsSection /></HomeSection>
+      <HomeSection><FinalCTASection /></HomeSection>
     </div>
   );
 }

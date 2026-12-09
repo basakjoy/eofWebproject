@@ -1,125 +1,260 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import {
-  Loader2,
-  Zap,
-  BarChart3,
-  ShieldCheck,
-  Search,
-  Grid,
-  List,
-  Calculator,
-  Copy,
-  Check,
-  Target,
-  RefreshCw,
-  Eye,
+  AlertCircle,
   ArrowRight,
-  TrendingUp,
-  Activity,
-  Clock,
-  ChevronRight,
-  Lock,
-  Star,
   Bell,
+  Calculator,
+  Check,
+  ChevronRight,
+  Clock,
+  Copy,
+  ExternalLink,
+  Eye,
+  Grid,
   LineChart,
+  List,
+  Lock,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Star,
+  Target,
+  X,
+  Zap,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useLanguage } from '@/context/LanguageContext';
-import { motion } from 'framer-motion';
+import { MotionConfig, animate, motion, useInView, useReducedMotion } from 'framer-motion';
+import { getLocalizedPath, useLanguage } from '@/context/LanguageContext';
 import { signalsApi, SignalRecord } from '@/lib/signalsApi';
 import SignalDetailModal from '@/components/signals/SignalDetailModal';
 import RiskCalculatorModal from '@/components/signals/RiskCalculatorModal';
 import SignalAnalyticsOverview from '@/components/signals/SignalAnalyticsOverview';
 
-const TRADING_SIGNALS_BACKGROUND_SRC = 'https://res.cloudinary.com/xxx8fpey/image/upload/v1787816931/brown-abstract-5120x2880-26733.jpg';
+/* ---------- Settings ---------- */
 
-/* ── Currency Flag System ── */
+// Colour theme for this page. --btn fills buttons, --a tints surfaces, --ink colours accent text (RGB values).
+const THEME =
+  '[--btn:26_115_232] [--a:26_115_232] [--ink:21_87_176] dark:[--a:56_139_253] dark:[--ink:107_168_255]';
+
+// Optional picture behind the page, e.g. '/images/signals-background.jpg'. Null shows the theme gradient only.
+const BACKGROUND_SRC: string | null = null;
+
+// Add only performance figures you can prove, each with a public link to the proof.
+// Example: { key: 'tradingSignals.winRate', label: 'Win Rate', value: '<figure>', proofUrl: '<link>' }
+const PROVEN_STATS: { key: string; label: string; value: string; proofUrl: string }[] = [];
+
+const REFRESH_MS = 60_000;
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/* ---------- Shared styles ---------- */
+
+const GLASS =
+  'border border-[rgb(var(--a)/0.18)] bg-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_22px_50px_-30px_rgb(var(--a)/0.55)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.045] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_22px_50px_-30px_rgba(0,0,0,0.9)]';
+
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--a))]';
+
+const PRIMARY = `group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[rgb(var(--btn))] px-7 text-sm font-bold text-white shadow-[0_10px_28px_-10px_rgb(var(--btn)/0.8)] transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-110 ${FOCUS}`;
+
+const SECONDARY = `group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-bold text-slate-800 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[rgb(var(--a)/0.6)] dark:text-white ${GLASS} ${FOCUS}`;
+
+const ICON_BUTTON = `inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 transition-colors hover:border-[rgb(var(--a)/0.6)] hover:text-[rgb(var(--ink))] dark:text-zinc-300 ${GLASS} ${FOCUS}`;
+
+const SECTION = 'mx-auto max-w-site px-4 sm:px-6';
+
+const reveal = (delay = 0) => ({
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-40px' },
+  transition: { duration: 0.7, delay, ease: EASE },
+});
+
+/* ---------- Currency flags ---------- */
+
 const CURRENCY_FLAG: Record<string, string> = {
   EUR: 'eu', USD: 'us', GBP: 'gb', JPY: 'jp',
   AUD: 'au', CAD: 'ca', CHF: 'ch', NZD: 'nz',
   SGD: 'sg', HKD: 'hk', NOK: 'no', SEK: 'se',
 };
 
-const CRYPTO_META: Record<string, { bg: string; label: string }> = {
-  BTC: { bg: 'from-orange-500 to-amber-400', label: '₿' },
-  ETH: { bg: 'from-violet-500 to-indigo-400', label: 'Ξ' },
-  XRP: { bg: 'from-blue-500 to-cyan-400', label: 'X' },
+const ASSET_META: Record<string, { bg: string; label: string }> = {
+  BTC: { bg: 'from-orange-500 to-amber-400 text-white', label: '₿' },
+  ETH: { bg: 'from-violet-500 to-indigo-400 text-white', label: 'Ξ' },
+  XRP: { bg: 'from-blue-500 to-cyan-400 text-white', label: 'X' },
+  XAU: { bg: 'from-yellow-300 to-amber-500 text-black', label: 'Au' },
+  XAG: { bg: 'from-zinc-200 to-zinc-400 text-black', label: 'Ag' },
 };
 
-const METAL_META: Record<string, { bg: string; label: string }> = {
-  XAU: { bg: 'from-yellow-400 to-amber-500', label: 'Au' },
-  XAG: { bg: 'from-zinc-300 to-zinc-400', label: 'Ag' },
-};
-
-function parsePair(pair: string): [string, string] {
-  const [base = '', quote = ''] = (pair || '').split('/');
-  return [base.toUpperCase(), quote.toUpperCase()];
-}
-
-function PairIcon({ pair, size = 36 }: { pair: string; size?: number }) {
-  const [base, quote] = parsePair(pair);
-  const crypto = CRYPTO_META[base];
-  const metal = METAL_META[base];
+function PairIcon({ pair, size = 40 }: { pair: string; size?: number }) {
+  const [base = '', quote = ''] = (pair || '').toUpperCase().split('/');
+  const asset = ASSET_META[base];
   const baseFlag = CURRENCY_FLAG[base];
   const quoteFlag = CURRENCY_FLAG[quote];
+  const ring = 'rounded-full border-2 border-white object-cover shadow dark:border-[#0B111C]';
 
-  if (crypto) {
+  if (!asset && baseFlag && quoteFlag) {
     return (
-      <div
-        className={`rounded-full bg-gradient-to-br ${crypto.bg} flex items-center justify-center text-white font-black text-sm shadow-lg flex-shrink-0`}
-        style={{ width: size, height: size }}
-      >
-        {crypto.label}
+      <div dir="ltr" className="relative shrink-0" style={{ width: size * 1.4, height: size }}>
+        <img src={`https://flagcdn.com/w80/${baseFlag}.png`} alt="" className={`absolute left-0 top-0 ${ring}`} style={{ width: size, height: size }} />
+        <img src={`https://flagcdn.com/w80/${quoteFlag}.png`} alt="" className={`absolute top-0 ${ring}`} style={{ width: size, height: size, left: size * 0.4 }} />
       </div>
     );
   }
-  if (metal) {
-    return (
-      <div
-        className={`rounded-full bg-gradient-to-br ${metal.bg} flex items-center justify-center text-black font-black text-xs shadow-lg flex-shrink-0`}
-        style={{ width: size, height: size }}
-      >
-        {metal.label}
-      </div>
-    );
-  }
-  if (baseFlag && quoteFlag) {
-    return (
-      <div className="relative flex-shrink-0" style={{ width: size + 8, height: size }}>
-        <img
-          src={`https://flagcdn.com/w40/${baseFlag}.png`}
-          className="absolute left-0 top-0 rounded-full border-2 border-[#111116] object-cover shadow"
-          style={{ width: size, height: size }}
-          alt={base}
-        />
-        <img
-          src={`https://flagcdn.com/w40/${quoteFlag}.png`}
-          className="absolute rounded-full border-2 border-[#111116] object-cover shadow"
-          style={{ width: size, height: size, left: size * 0.4 }}
-          alt={quote}
-        />
-      </div>
-    );
-  }
+
   return (
     <div
-      className="rounded-full bg-gradient-to-br from-fiery-orange to-fiery-amber flex items-center justify-center text-black font-black text-xs shadow-lg flex-shrink-0"
+      aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm font-black shadow ${
+        asset ? asset.bg : 'from-[#1A73E8] to-indigo-500 text-white'
+      }`}
       style={{ width: size, height: size }}
     >
-      {base.slice(0, 2)}
+      {asset ? asset.label : base.slice(0, 2)}
     </div>
   );
 }
 
-/* ── Signal Card ── */
+/* ---------- Small pieces ---------- */
+
+/** Pointer position for the soft light on hover. */
+const spotlight = (e: PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== 'mouse') return;
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--x', `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty('--y', `${e.clientY - box.top}px`);
+};
+
+function Spotlight() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 bg-[radial-gradient(240px_circle_at_var(--x,50%)_var(--y,0px),rgb(var(--a)/0.14),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+    />
+  );
+}
+
+function CountUp({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const previous = useRef(0);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (reduceMotion) {
+      node.textContent = String(value);
+      return;
+    }
+    const controls = animate(previous.current, value, {
+      duration: 0.9,
+      ease: EASE,
+      onUpdate: (latest) => {
+        previous.current = latest;
+        node.textContent = String(Math.round(latest));
+      },
+    });
+    return () => controls.stop();
+  }, [value, reduceMotion]);
+
+  return <span ref={ref}>0</span>;
+}
+
+function SectionHeading({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
+  return (
+    <motion.div {...reveal()} className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-[rgb(var(--ink))]">{eyebrow}</p>
+      <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">{title}</h2>
+      {children}
+    </motion.div>
+  );
+}
+
+/* ---------- Hero picture: how a signal is laid out (an illustration, no real prices) ---------- */
+
+function SignalAnatomy() {
+  const { t } = useLanguage();
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref);
+  const reduceMotion = useReducedMotion();
+  const play = isInView && !reduceMotion;
+  const path = 'M16 196 L52 214 L82 188 L112 205 L146 150 L174 168 L208 118 L236 136 L270 92 L298 108 L330 62';
+
+  const levels = [
+    { y: 54, label: t('tradingSignals.tp2', 'TP 2'), tone: 'stroke-emerald-500', text: 'fill-emerald-700 dark:fill-emerald-300' },
+    { y: 104, label: t('tradingSignals.tp1', 'TP 1'), tone: 'stroke-emerald-500', text: 'fill-emerald-700 dark:fill-emerald-300' },
+    { y: 188, label: t('tradingSignals.entry', 'Entry'), tone: 'stroke-[rgb(var(--a))]', text: 'fill-[rgb(var(--ink))]' },
+    { y: 244, label: t('tradingSignals.stopLoss', 'Stop Loss'), tone: 'stroke-rose-500', text: 'fill-rose-700 dark:fill-rose-300' },
+  ];
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
+      className={`rounded-[2rem] p-4 sm:p-6 ${GLASS}`}
+    >
+      <svg viewBox="0 30 420 234" style={{ direction: 'ltr' }} aria-hidden="true" className="block h-auto w-full">
+        <rect x="8" y="54" width="332" height="134" rx="8" className="fill-emerald-500/[0.07]" />
+        <rect x="8" y="188" width="332" height="56" rx="8" className="fill-rose-500/[0.08]" />
+        {levels.map((level, i) => (
+          <motion.g
+            key={level.y}
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.6 + i * 0.12, duration: 0.5 }}
+          >
+            <line x1="8" x2="340" y1={level.y} y2={level.y} strokeWidth="1.6" strokeDasharray="5 6" className={level.tone} />
+            <text x="348" y={level.y + 4} fontSize="12" fontWeight="700" className={level.text}>
+              {level.label}
+            </text>
+          </motion.g>
+        ))}
+        <motion.path
+          d={path}
+          fill="none"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-[rgb(var(--a))]"
+          pathLength="100"
+          strokeDasharray="100 100"
+          initial={{ strokeDashoffset: 100 }}
+          animate={{ strokeDashoffset: play ? [100, 0] : 0 }}
+          transition={play ? { duration: 3.2, repeat: Infinity, repeatDelay: 1.8, ease: 'easeInOut' } : { duration: 0 }}
+        />
+        <motion.circle
+          cx="330"
+          cy="62"
+          r="6"
+          className="fill-[rgb(var(--a))]"
+          animate={play ? { opacity: [0, 0, 1, 1, 0], scale: [0.4, 0.4, 1.3, 1, 1] } : { opacity: 1, scale: 1 }}
+          transition={play ? { duration: 5, times: [0, 0.6, 0.66, 0.96, 1], repeat: Infinity } : { duration: 0.2 }}
+        />
+      </svg>
+      <p className="mt-3 text-center text-xs text-slate-600 dark:text-zinc-400">
+        {t('tradingSignals.anatomyNote', 'Illustration of a signal’s levels, not market data.')}
+      </p>
+    </motion.div>
+  );
+}
+
+/* ---------- Signal card ---------- */
+
+const toNumber = (value: unknown) => {
+  const n = Number(value);
+  return value === null || value === undefined || value === '' || !Number.isFinite(n) ? null : n;
+};
+
 function SignalCard({
   signal,
+  index,
   onDetail,
   onCalc,
 }: {
   signal: SignalRecord;
+  index: number;
   onDetail: () => void;
   onCalc: () => void;
 }) {
@@ -127,498 +262,680 @@ function SignalCard({
   const isBuy = signal.type?.toUpperCase() === 'BUY';
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+
   const copyEntry = () => {
-    navigator.clipboard.writeText(String(signal.entryPrice || ''));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    navigator.clipboard
+      ?.writeText(String(signal.entryPrice ?? ''))
+      .then(() => setCopied(true))
+      .catch(() => {});
   };
 
-  const createdLabel = signal.createdAt
-    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(signal.createdAt))
-    : t('tradingSignals.today', 'Today');
+  const created = signal.createdAt ? new Date(signal.createdAt) : null;
+  const createdLabel =
+    created && !Number.isNaN(created.getTime())
+      ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(created)
+      : null;
+
+  const takeProfit = signal.takeProfit1 || signal.takeProfit;
+  const entry = toNumber(signal.entryPrice);
+  const stop = toNumber(signal.stopLoss);
+  const target = toNumber(takeProfit);
+  // Drawn only from this signal's own prices.
+  const risk = entry !== null && stop !== null ? Math.abs(entry - stop) : 0;
+  const reward = entry !== null && target !== null ? Math.abs(target - entry) : 0;
+  const hasRatio = risk > 0 && reward > 0;
+  const riskShare = hasRatio ? (risk / (risk + reward)) * 100 : 0;
+  const ratio = signal.riskReward || (hasRatio ? `1:${Number((reward / risk).toFixed(1))}` : null);
+  const meta = [signal.timeframe, signal.category].filter(Boolean).join(' · ');
+
+  const level = 'rounded-2xl border p-3';
+  const levelLabel = 'mb-1 block text-[10px] font-bold uppercase tracking-wider';
+  const price = 'block break-all font-mono text-sm font-bold tabular-nums';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={`group relative bg-[#0C0C10]/80 backdrop-blur-xl border rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl cursor-pointer overflow-hidden glass-card ${
-        isBuy
-          ? 'border-emerald-500/20 hover:border-emerald-500/40 hover:shadow-emerald-500/10'
-          : 'border-rose-500/20 hover:border-rose-500/40 hover:shadow-rose-500/10'
-      }`}
+    <motion.li
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: 0.5, delay: Math.min(index, 8) * 0.06, ease: EASE } }}
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.2 }}
+      onPointerMove={spotlight}
+      className={`group relative flex flex-col overflow-hidden rounded-3xl p-5 transition-[border-color] hover:border-[rgb(var(--a)/0.55)] sm:p-6 ${GLASS}`}
     >
-      {/* Top accent bar */}
-      <div className={`absolute top-0 left-6 right-6 h-[2px] rounded-b-full ${isBuy ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+      <span
+        aria-hidden="true"
+        className={`absolute inset-x-6 top-0 h-[3px] rounded-b-full ${isBuy ? 'bg-emerald-500' : 'bg-rose-500'}`}
+      />
+      <Spotlight />
 
-      {/* Background glow */}
-      <div className={`absolute top-0 right-0 w-40 h-40 rounded-full blur-[80px] opacity-10 ${isBuy ? 'bg-emerald-400' : 'bg-rose-400'}`} />
-
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5 pt-1">
-        <div className="flex items-center gap-3">
-          <PairIcon pair={signal.pair} size={38} />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-extrabold text-white">{signal.pair}</span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
-                isBuy ? 'bg-emerald-500 text-black' : 'bg-rose-500 text-white'
-              }`}>
+      <div className="relative mb-5 flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <PairIcon pair={signal.pair} />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 dir="ltr" className="text-base font-extrabold text-slate-900 dark:text-white">{signal.pair}</h3>
+              <span className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white ${isBuy ? 'bg-emerald-700' : 'bg-rose-600'}`}>
                 {signal.type}
               </span>
             </div>
-            <span className="text-[10px] text-zinc-500 font-medium">
-              {signal.timeframe || '4H'} · {signal.category || 'Forex'}
-            </span>
+            {meta && <p className="mt-0.5 text-xs text-slate-600 dark:text-zinc-400">{meta}</p>}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <span className="text-[10px] font-bold text-zinc-500 bg-white/5 border border-white/10 px-2 py-0.5 rounded">
-            {signal.status || t('tradingSignals.active', 'ACTIVE')}
-          </span>
-          <span className="text-[9px] text-zinc-600 font-medium flex items-center gap-1">
-            <Clock className="w-2.5 h-2.5" />
-            {createdLabel}
-          </span>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          {signal.status && (
+            <span className="rounded-full border border-[rgb(var(--a)/0.25)] bg-[rgb(var(--a)/0.1)] px-2.5 py-0.5 text-[10px] font-bold text-[rgb(var(--ink))]">
+              {signal.status}
+            </span>
+          )}
+          {createdLabel && (
+            <span className="flex items-center gap-1 text-[11px] text-slate-600 dark:text-zinc-400">
+              <Clock className="h-3 w-3" aria-hidden="true" />
+              {createdLabel}
+            </span>
+          )}
         </div>
       </div>
 
-      {/* Price Grid */}
-      <div className="grid grid-cols-2 gap-2 mb-4">
-        <div
-          className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 cursor-pointer hover:bg-white/[0.06] transition-colors group/copy"
+      <div className="relative grid grid-cols-2 gap-2">
+        <button
+          type="button"
           onClick={copyEntry}
+          aria-label={`${t('tradingSignals.copyEntry', 'Copy entry price')} ${signal.entryPrice}`}
+          className={`${level} border-[rgb(var(--a)/0.25)] bg-[rgb(var(--a)/0.07)] text-start transition-colors hover:bg-[rgb(var(--a)/0.14)] ${FOCUS}`}
         >
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider">{t('tradingSignals.entry', 'Entry')}</span>
+          <span className="flex items-center justify-between gap-2">
+            <span className={`${levelLabel} text-[rgb(var(--ink))]`}>{t('tradingSignals.entry', 'Entry')}</span>
             {copied ? (
-              <Check className="w-3 h-3 text-emerald-400" />
+              <Check className="mb-1 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             ) : (
-              <Copy className="w-3 h-3 text-zinc-600 opacity-0 group-hover/copy:opacity-100 transition-opacity" />
+              <Copy className="mb-1 h-3.5 w-3.5 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
             )}
-          </div>
-          <span className="text-sm font-mono font-bold text-white">{signal.entryPrice}</span>
+          </span>
+          <span dir="ltr" className={`${price} text-slate-900 dark:text-white`}>{signal.entryPrice}</span>
+          <span aria-live="polite" className="sr-only">{copied ? t('tradingSignals.copied', 'Copied') : ''}</span>
+        </button>
+        <div className={`${level} border-rose-500/25 bg-rose-500/[0.07]`}>
+          <span className={`${levelLabel} text-rose-700 dark:text-rose-300`}>{t('tradingSignals.stopLoss', 'Stop Loss')}</span>
+          <span dir="ltr" className={`${price} text-rose-700 dark:text-rose-300`}>{signal.stopLoss}</span>
         </div>
-        <div className="bg-rose-500/[0.05] border border-rose-500/20 rounded-xl p-3">
-          <span className="text-[9px] font-bold text-rose-400 uppercase tracking-wider block mb-1">{t('tradingSignals.stopLoss', 'Stop Loss')}</span>
-          <span className="text-sm font-mono font-bold text-rose-400">{signal.stopLoss}</span>
-        </div>
-        <div className="bg-emerald-500/[0.05] border border-emerald-500/20 rounded-xl p-3">
-          <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider block mb-1">{t('tradingSignals.tp1', 'TP 1')}</span>
-          <span className="text-sm font-mono font-bold text-emerald-400">{signal.takeProfit1 || signal.takeProfit}</span>
+        <div className={`${level} border-emerald-500/25 bg-emerald-500/[0.07] ${signal.takeProfit2 ? '' : 'col-span-2'}`}>
+          <span className={`${levelLabel} text-emerald-800 dark:text-emerald-300`}>{t('tradingSignals.tp1', 'TP 1')}</span>
+          <span dir="ltr" className={`${price} text-emerald-800 dark:text-emerald-300`}>{takeProfit}</span>
         </div>
         {signal.takeProfit2 && (
-          <div className="bg-emerald-500/[0.03] border border-emerald-500/10 rounded-xl p-3">
-            <span className="text-[9px] font-bold text-emerald-400/60 uppercase tracking-wider block mb-1">{t('tradingSignals.tp2', 'TP 2')}</span>
-            <span className="text-sm font-mono font-bold text-emerald-300">{signal.takeProfit2}</span>
+          <div className={`${level} border-emerald-500/20 bg-emerald-500/[0.05]`}>
+            <span className={`${levelLabel} text-emerald-800 dark:text-emerald-300`}>{t('tradingSignals.tp2', 'TP 2')}</span>
+            <span dir="ltr" className={`${price} text-emerald-800 dark:text-emerald-300`}>{signal.takeProfit2}</span>
           </div>
         )}
       </div>
 
-      {/* Footer */}
-      <div className="flex items-center justify-between pt-3 border-t border-white/[0.05]">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-xs text-zinc-400 font-medium">
-            <Target className="w-3.5 h-3.5 text-fiery-orange" />
-            {signal.accuracy || 88}% {t('tradingSignals.acc', 'acc')}
-          </span>
-          <span className="text-zinc-700">·</span>
-          <span className="text-xs text-zinc-400 font-medium">
-            {t('tradingSignals.rr', 'R:R')} {signal.riskReward || '1:2'}
-          </span>
+      {hasRatio && (
+        <div aria-hidden="true" dir="ltr" className="relative mt-4 flex h-1.5 gap-1 overflow-hidden rounded-full">
+          <motion.span
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
+            style={{ flexGrow: riskShare }}
+            className="origin-right basis-0 rounded-full bg-rose-500"
+          />
+          <motion.span
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
+            style={{ flexGrow: 100 - riskShare }}
+            className="origin-left basis-0 rounded-full bg-emerald-500"
+          />
         </div>
-        <div className="flex items-center gap-1.5">
+      )}
+
+      <div className="relative mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+        <div className="flex items-center gap-3 text-xs font-semibold text-slate-700 dark:text-zinc-300">
+          {signal.accuracy != null && (
+            <span className="flex items-center gap-1">
+              <Target className="h-3.5 w-3.5 text-[rgb(var(--ink))]" aria-hidden="true" />
+              {signal.accuracy}% {t('tradingSignals.acc', 'acc')}
+            </span>
+          )}
+          {ratio && (
+            <span>
+              {t('tradingSignals.rr', 'R:R')} <bdi dir="ltr">{ratio}</bdi>
+            </span>
+          )}
+        </div>
+        <div className="ms-auto flex items-center gap-2">
           <button
-            onClick={(e) => { e.stopPropagation(); onCalc(); }}
-            className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-colors"
+            type="button"
+            onClick={onCalc}
+            aria-label={`${t('tradingSignals.riskCalculator', 'Risk Calculator')}: ${signal.pair}`}
             title={t('tradingSignals.riskCalculator', 'Risk Calculator')}
+            className={ICON_BUTTON}
           >
-            <Calculator className="w-3.5 h-3.5 text-fiery-amber" />
+            <Calculator className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); onDetail(); }}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-sm bg-fiery-orange/10 hover:bg-fiery-orange/20 border border-fiery-orange/20 text-fiery-orange text-xs font-bold transition-colors"
+            type="button"
+            onClick={onDetail}
+            className={`inline-flex h-11 items-center gap-1.5 rounded-full border border-[rgb(var(--a)/0.3)] bg-[rgb(var(--a)/0.1)] px-4 text-xs font-bold text-[rgb(var(--ink))] transition-colors hover:bg-[rgb(var(--btn))] hover:text-white ${FOCUS}`}
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="h-4 w-4" aria-hidden="true" />
             {t('tradingSignals.view', 'View')}
           </button>
         </div>
       </div>
-    </motion.div>
+    </motion.li>
   );
 }
 
-/* ── MAIN PAGE ── */
-export default function TradingSignalsPage() {
-  const { t } = useLanguage();
+/* ---------- Data ---------- */
+
+function useSignals() {
   const [signals, setSignals] = useState<SignalRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const busy = useRef(false);
+  const mounted = useRef(true);
+
+  const load = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setIsRefreshing(true);
+    try {
+      const res = await signalsApi.getAllSignals({ limit: 12 });
+      if (!Array.isArray(res.data)) throw new Error('No signal data');
+      if (!mounted.current) return;
+      setSignals(res.data);
+      setStatus('ready');
+      setRefreshFailed(false);
+      setUpdatedAt(new Date());
+    } catch {
+      if (!mounted.current) return;
+      // Keep the signals already on screen; show the error screen only if there are none yet.
+      setStatus((current) => (current === 'ready' ? 'ready' : 'error'));
+      setRefreshFailed(true);
+    } finally {
+      busy.current = false;
+      if (mounted.current) setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    load();
+    const id = window.setInterval(() => {
+      if (!document.hidden) load();
+    }, REFRESH_MS);
+    return () => {
+      mounted.current = false;
+      window.clearInterval(id);
+    };
+  }, [load]);
+
+  return { signals, status, isRefreshing, refreshFailed, updatedAt, load };
+}
+
+/* ---------- Page ---------- */
+
+export default function TradingSignalsPage() {
+  const { t, locale } = useLanguage();
+  const { signals, status, isRefreshing, refreshFailed, updatedAt, load } = useSignals();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'ALL' | 'BUY' | 'SELL'>('ALL');
   const [view, setView] = useState<'grid' | 'list'>('grid');
-
-  const METRICS = [
-    { label: t('tradingSignals.winRate', 'Win Rate'), value: '87%', icon: Target, color: 'text-fiery-orange', bg: 'bg-fiery-orange/10', border: 'border-fiery-orange/20' },
-    { label: t('tradingSignals.totalSignals', 'Total Signals'), value: '2,400+', icon: Activity, color: 'text-zinc-100', bg: 'bg-white/5', border: 'border-white/10' },
-    { label: t('tradingSignals.avgRR', 'Avg R:R Ratio'), value: '1:2.8', icon: BarChart3, color: 'text-fiery-amber', bg: 'bg-fiery-amber/10', border: 'border-fiery-amber/20' },
-    { label: t('tradingSignals.assetsCovered', 'Assets Covered'), value: '30+', icon: TrendingUp, color: 'text-zinc-100', bg: 'bg-white/5', border: 'border-white/10' },
-  ];
-
-  const FEATURES = [
-    { icon: Zap, title: t('tradingSignals.feature1Title', 'Real-Time Alerts'), desc: t('tradingSignals.feature1Desc', 'Signals delivered instantly via our portal, Telegram, and email. Never miss a setup.') },
-    { icon: ShieldCheck, title: t('tradingSignals.feature2Title', 'Risk Management'), desc: t('tradingSignals.feature2Desc', 'Every signal comes with defined entry, stop-loss, and multiple take-profit levels.') },
-    { icon: LineChart, title: t('tradingSignals.feature3Title', 'Technical Analysis'), desc: t('tradingSignals.feature3Desc', 'Powered by institutional-grade charting, AI confluence, and multi-timeframe analysis.') },
-    { icon: Bell, title: t('tradingSignals.feature4Title', 'Smart Notifications'), desc: t('tradingSignals.feature4Desc', 'Customizable alerts by pair, timeframe, or signal type. Full control in your hands.') },
-  ];
+  const reduceMotion = useReducedMotion();
 
   const [selectedDetail, setSelectedDetail] = useState<SignalRecord | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedCalc, setSelectedCalc] = useState<SignalRecord | null>(null);
   const [isCalcOpen, setIsCalcOpen] = useState(false);
 
-  useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      try {
-        const res = await signalsApi.getAllSignals({ limit: 12 });
-        setSignals(Array.isArray(res.data) ? res.data : []);
-      } catch {
-        setSignals([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    load();
-  }, []);
-
   const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
     return signals.filter((s) => {
       const matchType = filter === 'ALL' || s.type?.toUpperCase() === filter;
-      const matchSearch = !search || s.pair?.toLowerCase().includes(search.toLowerCase());
+      const matchSearch = !query || s.pair?.toLowerCase().includes(query);
       return matchType && matchSearch;
     });
   }, [signals, filter, search]);
 
+  const countOf = (type: 'BUY' | 'SELL') => signals.filter((s) => s.type?.toUpperCase() === type).length;
+
+  // Counted from the signals actually loaded.
+  const feedStats = [
+    { key: 'tradingSignals.setupsInFeed', label: 'Setups in feed', value: signals.length },
+    { key: 'tradingSignals.buySetups', label: 'Buy setups', value: countOf('BUY') },
+    { key: 'tradingSignals.sellSetups', label: 'Sell setups', value: countOf('SELL') },
+    { key: 'tradingSignals.pairsInFeed', label: 'Pairs in feed', value: new Set(signals.map((s) => s.pair)).size },
+  ];
+
+  const features = [
+    { icon: Zap, title: t('tradingSignals.feature1Title', 'Real-Time Alerts'), desc: t('tradingSignals.feature1Desc', 'Signals delivered instantly via our portal, Telegram, and email. Never miss a setup.') },
+    { icon: ShieldCheck, title: t('tradingSignals.feature2Title', 'Risk Management'), desc: t('tradingSignals.feature2Desc', 'Every signal comes with defined entry, stop-loss, and multiple take-profit levels.') },
+    { icon: LineChart, title: t('tradingSignals.feature3Title', 'Technical Analysis'), desc: t('tradingSignals.feature3Desc', 'Powered by institutional-grade charting, AI confluence, and multi-timeframe analysis.') },
+    { icon: Bell, title: t('tradingSignals.feature4Title', 'Smart Notifications'), desc: t('tradingSignals.feature4Desc', 'Customizable alerts by pair, timeframe, or signal type. Full control in your hands.') },
+  ];
+
+  const filters = [
+    { id: 'ALL' as const, label: t('tradingSignals.filterAll', 'All Signals'), count: signals.length, pill: 'bg-[rgb(var(--btn))]' },
+    { id: 'BUY' as const, label: t('tradingSignals.filterBuy', 'Buy Only'), count: countOf('BUY'), pill: 'bg-emerald-700' },
+    { id: 'SELL' as const, label: t('tradingSignals.filterSell', 'Sell Only'), count: countOf('SELL'), pill: 'bg-rose-600' },
+  ];
+
+  const risk = t('tradingSignals.risk', 'Trading involves risk of loss. Signals are not financial advice and profits are not guaranteed.');
+
   return (
-    <div
-      className="w-full min-h-screen text-white font-poppins overflow-x-hidden"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.08), transparent 32%), #030305',
-      }}
-    >
+    <MotionConfig reducedMotion="user">
+      <div className={`relative min-h-screen w-full overflow-x-clip bg-slate-50 font-poppins text-slate-900 dark:bg-[#06090F] dark:text-white ${THEME}`}>
+        {/* ---------- Page background ---------- */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          {BACKGROUND_SRC && (
+            <>
+              <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${BACKGROUND_SRC})` }} />
+              <div className="absolute inset-0 bg-slate-50/85 dark:bg-[#06090F]/80" />
+            </>
+          )}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(var(--a)/0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgb(var(--a)/0.07)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_50%_0%,black,transparent_75%)]" />
+          {[
+            { place: '-right-40 -top-40 h-[44rem] w-[44rem]', x: [0, -80, 0], y: [0, 60, 0], duration: 18 },
+            { place: '-left-48 top-1/3 h-[36rem] w-[36rem]', x: [0, 90, 0], y: [0, -50, 0], duration: 22 },
+            { place: '-bottom-56 right-1/4 h-[34rem] w-[34rem]', x: [0, 60, 0], y: [0, -70, 0], duration: 26 },
+          ].map((light) => (
+            <motion.div
+              key={light.place}
+              className={`absolute rounded-full bg-[radial-gradient(circle,rgb(var(--a)/0.22),transparent_68%)] ${light.place}`}
+              animate={reduceMotion ? { x: 0, y: 0 } : { x: light.x, y: light.y }}
+              transition={reduceMotion ? { duration: 0 } : { duration: light.duration, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          ))}
+        </div>
 
-      {/* ── Page Background ── */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 z-0 scale-105 bg-cover bg-center bg-no-repeat blur-[2px]"
-        style={{ backgroundImage: `url(${TRADING_SIGNALS_BACKGROUND_SRC})` }}
-      />
-      <div aria-hidden="true" className="fixed inset-0 z-0 bg-[#030305]/75" />
-
-      {/* ── Ambient Background ── */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-40 right-[-10%] w-[700px] h-[700px] bg-fiery-orange/10 rounded-full blur-[140px] animate-liquid-blob-1" />
-        <div className="absolute top-1/3 left-[-10%] w-[500px] h-[500px] bg-fiery-amber/5 rounded-full blur-[130px] animate-liquid-blob-2" />
-        <div className="absolute bottom-[-10%] left-[-5%] w-[600px] h-[600px] bg-fiery-orange/5 rounded-full blur-[150px] animate-liquid-blob-3" />
-        <div className="absolute bottom-0 right-[10%] w-[450px] h-[450px] bg-fiery-amber/5 rounded-full blur-[140px] animate-liquid-blob-1" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 w-[900px] h-[2px] bg-gradient-to-r from-transparent via-fiery-orange/15 to-transparent" />
-      </div>
-
-      <style jsx global>{`
-        @keyframes liquidBlob1 {
-          0%, 100% { border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%; transform: translate(0, 0) scale(1); }
-          33% { border-radius: 60% 40% 35% 65% / 55% 65% 35% 45%; transform: translate(30px, -20px) scale(1.08); }
-          66% { border-radius: 35% 65% 55% 45% / 40% 55% 45% 60%; transform: translate(-20px, 25px) scale(0.95); }
-        }
-        @keyframes liquidBlob2 {
-          0%, 100% { border-radius: 55% 45% 40% 60% / 50% 60% 40% 50%; transform: translate(0, 0) scale(1); }
-          50% { border-radius: 40% 60% 60% 40% / 60% 40% 60% 40%; transform: translate(-30px, 20px) scale(1.12); }
-        }
-        @keyframes liquidBlob3 {
-          0%, 100% { border-radius: 50% 50% 35% 65% / 55% 45% 55% 45%; transform: translate(0, 0) scale(1); }
-          40% { border-radius: 65% 35% 55% 45% / 40% 60% 40% 60%; transform: translate(25px, 30px) scale(0.92); }
-          75% { border-radius: 45% 55% 45% 55% / 60% 45% 55% 40%; transform: translate(-15px, -25px) scale(1.06); }
-        }
-        .animate-liquid-blob-1 { animation: liquidBlob1 14s ease-in-out infinite; }
-        .animate-liquid-blob-2 { animation: liquidBlob2 18s ease-in-out infinite; }
-        .animate-liquid-blob-3 { animation: liquidBlob3 16s ease-in-out infinite; }
-        .glass-card {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035)) !important;
-          backdrop-filter: blur(28px) saturate(160%);
-          -webkit-backdrop-filter: blur(28px) saturate(160%);
-          border-color: rgba(255, 255, 255, 0.1) !important;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 45px rgba(0, 0, 0, 0.16);
-        }
-        .liquid-panel {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025));
-          backdrop-filter: blur(28px) saturate(160%);
-          -webkit-backdrop-filter: blur(28px) saturate(160%);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 45px rgba(0, 0, 0, 0.16);
-        }
-      `}</style>
-
-      <div className="relative z-10">
-
-        {/* ══ HERO ══ */}
-        <section className="min-h-[100vh] flex flex-col justify-center pt-24 pb-16 px-4 sm:px-8 lg:px-14">
-          <div className="max-w-[1600px] mx-auto">
-            <div className="text-center max-w-5xl mx-auto rounded-lg border border-white/10 py-14 px-6 shadow-2xl liquid-panel">
-              
-
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="text-sm font-bold text-fiery-orange uppercase tracking-[0.2em] mb-5 font-mono"
-              >
-                {t('tradingSignals.heroBadge', 'Institutional Signal Desk')}
-              </motion.p>
-
-              <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className="text-5xl sm:text-6xl lg:text-10xl text-white leading-[1.05] tracking-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.35)]"
-              >
-                <span className="text-fiery-orange pb-2 inline-block">{t('tradingSignals.heroTitle', 'Trading Signals')}</span>
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 1 }}
-                transition={{ duration: 0.9, delay: 0.2 }}
-                className="text-base text-zinc-400 leading-relaxed max-w-2xl mx-auto mb-10 font-normal pt-4"
-              >
-                {t('tradingSignals.heroDesc', 'High-probability Forex, Crypto & Commodity setups — complete with entry, stop-loss, and take-profit levels. Backed by multi-timeframe confluence.')}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="flex flex-wrap items-center justify-center gap-4"
-              >
-                <Link
-                  href="/register"
-                 className="inline-flex items-center gap-2 px-8 py-3 rounded-sm bg-transparent hover:bg-white/5 border border-white/20  text-white font-bold text-sm tracking-wide transition-all"
+        <div className="relative z-10">
+          {/* ---------- Hero ---------- */}
+          <section className={`${SECTION} pb-12 pt-28 sm:pt-32`}>
+            <div className="grid items-center gap-12 lg:grid-cols-2">
+              <div className="text-center lg:text-start">
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[rgb(var(--ink))] ${GLASS}`}
                 >
-                  <Zap className="w-4 h-4 fill-black text-white" />
-                  {t('tradingSignals.accessFullSignals', 'Access Full Signals')}
-                </Link>
-                <Link
-                  href="/investment-plans"
-                  className="inline-flex items-center gap-2 px-8 py-3 rounded-sm bg-transparent hover:bg-white/5 border border-white/20 text-white font-bold text-sm tracking-wide transition-all"
+                  <span aria-hidden="true" className="relative flex h-2 w-2">
+                    {!reduceMotion && <span className="absolute inset-0 animate-ping rounded-full bg-[rgb(var(--a))]" />}
+                    <span className="relative h-2 w-2 rounded-full bg-[rgb(var(--a))]" />
+                  </span>
+                  {t('tradingSignals.heroBadge', 'Institutional Signal Desk')}
+                </motion.p>
+                <motion.h1
+                  initial={{ opacity: 0, y: 28 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
+                  className="mt-6 text-5xl font-black leading-[1.08] tracking-tight text-[rgb(var(--ink))] sm:text-6xl xl:text-7xl"
                 >
-                  {t('tradingSignals.viewPlans', 'View Plans')} <ChevronRight className="w-4 h-4" />
-                </Link>
-              </motion.div>
-            </div>
-
-            {/* Metric cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-16">
-              {METRICS.map((m, i) => (
-                <motion.div
-                  key={m.label}
+                  {t('tradingSignals.heroTitle', 'Trading Signals')}
+                </motion.h1>
+                <motion.p
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.4 + i * 0.08 }}
-                  className={`relative p-5 rounded-lg border ${m.border} liquid-panel glass-card`}
+                  transition={{ duration: 0.7, delay: 0.16, ease: EASE }}
+                  className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-700 dark:text-zinc-300 sm:text-lg lg:mx-0"
                 >
-                  <div className={`inline-flex p-2 rounded-xl ${m.bg} border ${m.border} mb-3`}>
-                    <m.icon className={`w-4 h-4 ${m.color}`} />
-                  </div>
-                  <p className={`text-2xl font-black tracking-tight ${m.color}`}>{m.value}</p>
-                  <p className="text-xs text-zinc-400 font-semibold uppercase tracking-wide mt-0.5">{m.label}</p>
+                  {t('tradingSignals.heroDesc', 'High-probability Forex, Crypto & Commodity setups — complete with entry, stop-loss, and take-profit levels. Backed by multi-timeframe confluence.')}
+                </motion.p>
+                <motion.div
+                  initial={{ y: 20 }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.24, ease: EASE }}
+                  className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start"
+                >
+                  <Link href={getLocalizedPath('/register', locale)} className={PRIMARY}>
+                    <Zap className="h-4 w-4 fill-current" aria-hidden="true" />
+                    {t('tradingSignals.accessFullSignals', 'Access Full Signals')}
+                  </Link>
+                  <Link href={getLocalizedPath('/investment-plans', locale)} className={SECONDARY}>
+                    {t('tradingSignals.viewPlans', 'View Plans')}
+                    <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180" aria-hidden="true" />
+                  </Link>
                 </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ══ ANALYTICS OVERVIEW ══ */}
-        <section className="py-10 px-4 sm:px-8 lg:px-14">
-          <div className="max-w-[1600px] mx-auto">
-            <div className="text-center mb-14">
-                <p className="text-xs font-bold text-fiery-orange uppercase tracking-[0.2em] mb-3 font-mono">{t('liveSignals.description', 'Try our Forex Trading Signals')}</p>
-                <h2 className="text-4xl sm:text-5xl text-white text-center tracking-tight">{t('tradingSignals.analytics', 'Signal Analytics')}</h2>
-            </div>
-            <SignalAnalyticsOverview />
-          </div>
-        </section>
-
-        {/* ══ LIVE SIGNALS FEED ══ */}
-        <section className="py-12 px-4 sm:px-8 lg:px-14">
-          <div className="max-w-[1600px] mx-auto">
-
-            {/* Section Header + Controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-              <div>
-                <h2 className="text-4xl sm:text-4xl text-white tracking-tight">{t('liveSignals.title', 'Live Signals Feed')}</h2>
-                <p className="text-sm text-zinc-400 mt-0.5">
-                  {t('tradingSignals.activeSetups', '{count} active setups · refreshed continuously', { count: filtered.length })}
+                <p className="mt-5 flex items-start justify-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 lg:justify-start">
+                  <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{risk}</span>
                 </p>
               </div>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setView(view === 'grid' ? 'list' : 'grid')}
-                  className="p-2.5 rounded-sm bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-400 hover:text-white transition-colors"
-                >
-                  {view === 'grid' ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
-                </button>
-                <button className="p-2.5 rounded-sm bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-400 hover:text-white transition-colors">
-                  <RefreshCw className="w-4 h-4" />
-                </button>
-              </div>
+              <SignalAnatomy />
             </div>
 
-            {/* Filters */}
-            <div className="flex flex-col sm:flex-row gap-3 mb-8">
+            {((status === 'ready' && signals.length > 0) || PROVEN_STATS.length > 0) && (
+              <ul className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {status === 'ready' &&
+                  signals.length > 0 &&
+                  feedStats.map((stat, i) => (
+                    <motion.li key={stat.key} {...reveal(i * 0.07)} className={`rounded-3xl p-5 ${GLASS}`}>
+                      <p className="text-3xl font-black tabular-nums text-slate-900 dark:text-white">
+                        <CountUp value={stat.value} />
+                      </p>
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-zinc-400">
+                        {t(stat.key, stat.label)}
+                      </p>
+                    </motion.li>
+                  ))}
+                {PROVEN_STATS.map((stat, i) => (
+                  <motion.li key={stat.key} {...reveal(i * 0.07)} className={`rounded-3xl p-5 ${GLASS}`}>
+                    <p dir="ltr" className="text-3xl font-black tabular-nums text-[rgb(var(--ink))] rtl:text-right">{stat.value}</p>
+                    <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-zinc-400">{t(stat.key, stat.label)}</p>
+                    <a href={stat.proofUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-1 text-xs font-bold text-[rgb(var(--ink))] hover:underline">
+                      {t('tradingSignals.proof', 'View proof')}
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </motion.li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* ---------- Analytics ---------- */}
+          <section className={`${SECTION} py-14`}>
+            <SectionHeading
+              eyebrow={t('liveSignals.description', 'Try our Forex Trading Signals')}
+              title={t('tradingSignals.analytics', 'Signal Analytics')}
+            />
+            {/* The analytics component is built for a dark surface, so it sits in a navy panel in both themes. */}
+            <div className="dark overflow-hidden rounded-[2rem] border border-[rgb(var(--a)/0.25)] bg-[radial-gradient(circle_at_50%_0%,#12294D_0%,#0B111C_55%,#080D17_100%)] p-3 text-white shadow-[0_30px_60px_-35px_rgb(var(--a)/0.7)] sm:p-6">
+              <SignalAnalyticsOverview />
+            </div>
+          </section>
+
+          {/* ---------- Live feed ---------- */}
+          <section className={`${SECTION} py-14`}>
+            <motion.div {...reveal()} className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                  {t('liveSignals.title', 'Live Signals Feed')}
+                </h2>
+                <p aria-live="polite" className="mt-1.5 text-sm text-slate-600 dark:text-zinc-400">
+                  {status === 'ready'
+                    ? t('tradingSignals.setupsShown', '{count} setups shown · updates every minute').replace('{count}', String(filtered.length))
+                    : status === 'loading'
+                      ? t('common.loading', 'Loading...')
+                      : ''}
+                  {updatedAt && (
+                    <span className="block text-xs">
+                      {t('tradingSignals.lastUpdated', 'Last updated')}{' '}
+                      {new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(updatedAt)}
+                    </span>
+                  )}
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <div className={`flex gap-1 rounded-full p-1 ${GLASS}`}>
+                  {([
+                    { id: 'grid', icon: Grid, label: t('tradingSignals.gridView', 'Grid view') },
+                    { id: 'list', icon: List, label: t('tradingSignals.listView', 'List view') },
+                  ] as const).map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-label={option.label}
+                      aria-pressed={view === option.id}
+                      onClick={() => setView(option.id)}
+                      className={`relative flex h-9 w-9 items-center justify-center rounded-full ${FOCUS} ${view === option.id ? 'text-white' : 'text-slate-600 dark:text-zinc-300'}`}
+                    >
+                      {view === option.id && (
+                        <motion.span layoutId="signal-view-pill" aria-hidden="true" className="absolute inset-0 rounded-full bg-[rgb(var(--btn))]" />
+                      )}
+                      <option.icon className="relative h-4 w-4" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={load}
+                  disabled={isRefreshing}
+                  aria-label={t('tradingSignals.refresh', 'Refresh signals')}
+                  className={`${ICON_BUTTON} disabled:cursor-wait`}
+                >
+                  <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+                </button>
+              </div>
+            </motion.div>
+
+            <div className="mb-8 flex flex-col gap-3 lg:flex-row">
               <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+                <Search className="pointer-events-none absolute start-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-zinc-400" aria-hidden="true" />
                 <input
                   type="text"
-                  placeholder={t('tradingSignals.searchPlaceholder', 'Search pair (EUR/USD, BTC...)')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-[#0a0a0a] border border-white/10 rounded-sm text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-fiery-orange/60 transition-colors"
+                  placeholder={t('tradingSignals.searchPlaceholder', 'Search pair (EUR/USD, BTC...)')}
+                  aria-label={t('tradingSignals.searchPlaceholder', 'Search pair (EUR/USD, BTC...)')}
+                  className={`h-12 w-full rounded-full pe-12 ps-11 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[rgb(var(--a))] focus:outline-none focus:ring-4 focus:ring-[rgb(var(--a)/0.15)] dark:text-white dark:placeholder:text-zinc-500 ${GLASS}`}
                 />
-              </div>
-              <div className="flex gap-2">
-                {(['ALL', 'BUY', 'SELL'] as const).map((f) => (
+                {search && (
                   <button
-                    key={f}
-                    onClick={() => setFilter(f)}
-                    className={`px-5 py-3 rounded-xl text-xs font-bold transition-all ${
-                      filter === f
-                        ? f === 'BUY'
-                          ? 'bg-emerald-500 text-black'
-                          : f === 'SELL'
-                          ? 'bg-rose-500 text-white'
-                          : 'bg-fiery-orange text-black'
-                          : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-400'
-                    }`}
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label={t('tradingSignals.clearSearch', 'Clear search')}
+                    className={`absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-[rgb(var(--a)/0.12)] dark:text-zinc-300 ${FOCUS}`}
                   >
-                    {f === 'ALL' ? t('tradingSignals.filterAll', 'All Signals') : f === 'BUY' ? t('tradingSignals.filterBuy', 'Buy Only') : t('tradingSignals.filterSell', 'Sell Only')}
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
-                ))}
+                )}
+              </div>
+              <div className={`grid grid-cols-3 gap-1 rounded-full p-1 ${GLASS}`}>
+                {filters.map((item) => {
+                  const active = filter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFilter(item.id)}
+                      className={`relative min-h-10 rounded-full px-2 text-xs font-bold transition-colors sm:px-5 ${FOCUS} ${active ? 'text-white' : 'text-slate-700 hover:text-[rgb(var(--ink))] dark:text-zinc-300'}`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="signal-filter-pill"
+                          aria-hidden="true"
+                          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                          className={`absolute inset-0 rounded-full ${item.pill}`}
+                        />
+                      )}
+                      <span className="relative">
+                        {item.label}
+                        {status === 'ready' && <span className="tabular-nums"> ({item.count})</span>}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Signal Grid */}
-            {isLoading ? (
-              <div className="py-24 text-center">
-                <Loader2 className="w-10 h-10 text-fiery-orange animate-spin mx-auto mb-3" />
-                <p className="text-sm text-zinc-500">{t('common.loading', 'Loading...')}</p>
+            {status === 'ready' && refreshFailed && (
+              <p role="status" className="mb-5 flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-300">
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t('tradingSignals.refreshFailed', 'Couldn’t refresh. These signals may be out of date.')}
+              </p>
+            )}
+
+            {status === 'loading' ? (
+              <div aria-hidden="true" className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className={`h-72 rounded-3xl p-6 ${GLASS}`}>
+                    <div className="animate-pulse space-y-4 motion-reduce:animate-none">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-full bg-[rgb(var(--a)/0.15)]" />
+                        <div className="h-4 w-28 rounded-full bg-[rgb(var(--a)/0.15)]" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[0, 1, 2, 3].map((cell) => (
+                          <div key={cell} className="h-16 rounded-2xl bg-[rgb(var(--a)/0.09)]" />
+                        ))}
+                      </div>
+                      <div className="h-10 rounded-full bg-[rgb(var(--a)/0.09)]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : status === 'error' ? (
+              <div role="alert" className={`rounded-3xl px-6 py-16 text-center ${GLASS}`}>
+                <AlertCircle className="mx-auto mb-3 h-10 w-10 text-rose-500" aria-hidden="true" />
+                <p className="text-sm text-slate-700 dark:text-zinc-300">
+                  {t('tradingSignals.loadError', 'We couldn’t load the signals. Check your connection and try again.')}
+                </p>
+                <button type="button" onClick={load} disabled={isRefreshing} className={`mt-5 ${PRIMARY}`}>
+                  <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+                  {t('tradingSignals.retry', 'Try again')}
+                </button>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="py-24 text-center rounded-lg border border-white/5 liquid-panel">
-                <Zap className="w-10 h-10 text-zinc-600 mx-auto mb-3" />
-                <p className="text-sm text-zinc-500">{t('tradingSignals.noActiveSignals', 'No active signals match your filters.')}</p>
+              <div className={`rounded-3xl px-6 py-16 text-center ${GLASS}`}>
+                <Zap className="mx-auto mb-3 h-10 w-10 text-[rgb(var(--a))]" aria-hidden="true" />
+                <p className="text-sm text-slate-700 dark:text-zinc-300">
+                  {signals.length === 0
+                    ? t('tradingSignals.noSignalsYet', 'No signals are available right now. Check back soon.')
+                    : t('tradingSignals.noActiveSignals', 'No active signals match your filters.')}
+                </p>
+                {signals.length > 0 && (
+                  <button type="button" onClick={() => { setSearch(''); setFilter('ALL'); }} className={`mt-5 ${SECONDARY}`}>
+                    {t('tradingSignals.clearFilters', 'Clear filters')}
+                  </button>
+                )}
               </div>
             ) : (
-              <div className={`grid gap-5 ${view === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1 max-w-2xl'}`}>
-                {filtered.map((signal) => (
+              // Keyed by filter and view, so the cards enter again after a switch.
+              <ul
+                key={`${filter}-${view}`}
+                className={`grid gap-5 ${view === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'mx-auto max-w-2xl grid-cols-1'}`}
+              >
+                {filtered.map((signal, i) => (
                   <SignalCard
                     key={signal.id}
+                    index={i}
                     signal={signal}
                     onDetail={() => { setSelectedDetail(signal); setIsDetailOpen(true); }}
                     onCalc={() => { setSelectedCalc(signal); setIsCalcOpen(true); }}
                   />
                 ))}
-              </div>
+              </ul>
             )}
-          </div>
-        </section>
+          </section>
 
-        {/* ══ HOW IT WORKS ══ */}
-        <section className="py-20 px-4 sm:px-8 lg:px-14">
-          <div className="max-w-[1600px] mx-auto">
-            <div className="text-center mb-14">
-              <p className="text-xs font-bold text-fiery-orange uppercase tracking-[0.2em] mb-3 font-mono">{t('tradingSignals.howItWorks', 'How It Works')}</p>
-              <h2 className="text-3xl sm:text-5xl  text-white mb-4 tracking-tight">
-                {t('tradingSignals.guideTitle', 'Every Signal, Perfectly Structured')}
-              </h2>
-              <p className="text-zinc-400 max-w-xl mx-auto text-base leading-relaxed">
+          {/* ---------- How it works ---------- */}
+          <section className={`${SECTION} py-16 sm:py-20`}>
+            <SectionHeading
+              eyebrow={t('tradingSignals.howItWorks', 'How It Works')}
+              title={t('tradingSignals.guideTitle', 'Every Signal, Perfectly Structured')}
+            >
+              <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-zinc-300">
                 {t('tradingSignals.guideDesc', 'From market screening to alert delivery our system handles everything with zero noise.')}
               </p>
-            </div>
+            </SectionHeading>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {FEATURES.map((f, i) => (
+            <div className="relative">
+              {/* Line that draws across the four steps */}
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 1.4, ease: EASE }}
+                className="absolute inset-x-8 top-[3.25rem] hidden h-px origin-left bg-gradient-to-r from-[rgb(var(--a)/0.1)] via-[rgb(var(--a))] to-[rgb(var(--a)/0.1)] rtl:origin-right lg:block"
+              />
+              <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {features.map((feature, i) => (
+                  <motion.li
+                    key={feature.title}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0, transition: { duration: 0.6, delay: i * 0.12, ease: EASE } }}
+                    viewport={{ once: true }}
+                    whileHover={{ y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    onPointerMove={spotlight}
+                    className={`group relative overflow-hidden rounded-3xl p-6 transition-[border-color] hover:border-[rgb(var(--a)/0.55)] ${GLASS}`}
+                  >
+                    <Spotlight />
+                    <span aria-hidden="true" className="absolute end-5 top-3 text-5xl font-black text-[rgb(var(--a)/0.14)]">
+                      {i + 1}
+                    </span>
+                    <span className="relative mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgb(var(--btn))] text-white shadow-[0_12px_24px_-10px_rgb(var(--btn)/0.9)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+                      <feature.icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <h3 className="relative text-base font-extrabold text-slate-900 dark:text-white">{feature.title}</h3>
+                    <p className="relative mt-2 text-sm leading-relaxed text-slate-600 dark:text-zinc-300">{feature.desc}</p>
+                  </motion.li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
+          {/* ---------- Premium ---------- */}
+          <section className={`${SECTION} pb-20 pt-8 sm:pb-28`}>
+            <motion.div
+              {...reveal()}
+              className="relative overflow-hidden rounded-[2rem] border border-white/20 bg-[linear-gradient(135deg,#1A73E8_0%,#1557B0_45%,#0B1F45_100%)] px-6 py-14 text-center text-white shadow-[0_40px_70px_-35px_rgb(var(--a)/0.8)] sm:px-12 sm:py-20"
+            >
+              <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.16)_1px,transparent_0)] bg-[size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+              {!reduceMotion && (
                 <motion.div
-                  key={f.title}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="relative p-7 rounded-lg border border-white/[0.07] hover:border-fiery-orange/30 hover:shadow-[0_8px_32px_rgba(255,107,0,0.1)] transition-all group liquid-panel glass-card"
-                >
-                  <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                  <div className="p-3 rounded-sm bg-fiery-orange/10 border border-fiery-orange/20 inline-flex mb-5 group-hover:bg-fiery-orange/20 transition-colors">
-                    <f.icon className="w-6 h-6 text-fiery-orange" />
-                  </div>
-                  <h3 className="text-base font-extrabold text-white mb-2">{f.title}</h3>
-                  <p className="text-sm text-zinc-400 leading-relaxed font-normal">{f.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ══ PREMIUM CTA ══ */}
-        <section className="py-20 px-4 sm:px-8 lg:px-14">
-          <div className="max-w-6xl mx-auto">
-            <div className="relative rounded-lg overflow-hidden border border-fiery-orange/20 p-12 sm:p-16 text-center liquid-panel glass-card">
-              {/* Background glow */}
-              <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-fiery-orange/10 rounded-full blur-[100px]" />
-              </div>
-              <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-fiery-orange/50 to-transparent" />
-
-              <div className="relative z-10">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-amber-300/10 border border-amber-300/20 text-xs font-bold text-amber-300 uppercase tracking-[0.2em] mb-6">
-                  <Star className="w-3.5 h-3.5 fill-amber-300" />
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-y-10 left-0 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                  initial={{ x: '-150%' }}
+                  animate={{ x: '550%' }}
+                  transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 3.5, ease: 'easeInOut' }}
+                />
+              )}
+              <div className="relative">
+                <p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] backdrop-blur-md">
+               
                   {t('tradingSignals.premiumBadge', 'Premium Membership')}
-                </div>
-                <h2 className="text-4xl sm:text-5xl  text-white mb-4 leading-tight tracking-tight">
+                </p>
+                <h2 className="mt-6 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
                   {t('tradingSignals.premiumTitle', 'Unlock the Full Signal Suite')}
                 </h2>
-                <p className="text-zinc-300 text-base max-w-lg mx-auto mb-8 font-normal leading-relaxed">
-                  {t('tradingSignals.premiumDescription', 'Get unlimited access to all signals, advanced analytics, risk calculator, and priority alerts. Join 12,000+ empire traders.')}
+                <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-blue-50">
+                  {t('tradingSignals.premiumSummary', 'Get unlimited access to all signals, advanced analytics, risk calculator, and priority alerts.')}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-4">
+                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                   <Link
-                    href="/register"
-                    className="inline-flex items-center gap-2 px-10 py-3 rounded-sm bg-fiery-orange text-white  text-sm shadow-[0_0_20px_rgba(255,107,0,0.2)] hover:brightness-110 transition-transform"
+                    href={getLocalizedPath('/register', locale)}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-8 text-sm font-bold text-[#1557B0] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-auto"
                   >
-                    <Lock className="w-4 h-4" /> {t('tradingSignals.premiumCta', 'Get Premium Access')}
+                    <Lock className="h-4 w-4" aria-hidden="true" />
+                    {t('tradingSignals.premiumCta', 'Get Premium Access')}
                   </Link>
                   <Link
-                    href="/investment-plans"
-                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white font-semibold text-sm transition-all"
+                    href={getLocalizedPath('/investment-plans', locale)}
+                    className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-8 text-sm font-bold backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-auto"
                   >
-                    {t('tradingSignals.comparePlans', 'Compare Plans')} <ArrowRight className="w-4 h-4" />
+                    {t('tradingSignals.comparePlans', 'Compare Plans')}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180" aria-hidden="true" />
                   </Link>
                 </div>
+                <p className="mx-auto mt-6 max-w-lg text-xs text-blue-100">{risk}</p>
               </div>
-            </div>
-          </div>
-        </section>
+            </motion.div>
+          </section>
 
+        </div>
+
+        {/* ---------- Modals (built for a dark surface) ---------- */}
+        <div className="dark text-white">
+          <SignalDetailModal
+            signal={selectedDetail}
+            isOpen={isDetailOpen}
+            onClose={() => setIsDetailOpen(false)}
+            onOpenCalculator={(s) => { setSelectedCalc(s); setIsCalcOpen(true); }}
+          />
+          <RiskCalculatorModal signal={selectedCalc} isOpen={isCalcOpen} onClose={() => setIsCalcOpen(false)} />
+        </div>
       </div>
-
-      {/* Modals */}
-      <SignalDetailModal
-        signal={selectedDetail}
-        isOpen={isDetailOpen}
-        onClose={() => setIsDetailOpen(false)}
-        onOpenCalculator={(s) => { setSelectedCalc(s); setIsCalcOpen(true); }}
-      />
-      <RiskCalculatorModal
-        signal={selectedCalc}
-        isOpen={isCalcOpen}
-        onClose={() => setIsCalcOpen(false)}
-      />
-    </div>
+    </MotionConfig>
   );
 }

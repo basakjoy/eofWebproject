@@ -849,7 +849,7 @@ export default function AdminDashboard() {
           {/* Quick Access: Client Support & Live Chat Hub */}
           <motion.div 
             whileHover={{ y: -2 }}
-            className="bg-gradient-to-r from-indigo-950/60 via-[#131627]/90 to-[#0d0f1a] border border-indigo-500/25 p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl shadow-indigo-950/20"
+            className="bg-gradient-to-r from-indigo-950/60 via-[#131627]/90 to-card-dark border border-indigo-500/25 p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl shadow-indigo-950/20"
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 shrink-0">
@@ -1320,13 +1320,13 @@ export default function AdminDashboard() {
 
           <div className="grid gap-4">
             {articles.length === 0 ? (
-              <div className="text-center py-12 bg-[#111018]/30 rounded-2xl border border-white/5">
+              <div className="text-center py-12 bg-card-dark/30 rounded-2xl border border-white/5">
                 <FileText size={32} className="mx-auto text-slate-600 mb-2" />
                 <p className="text-xs text-slate-500">No articles available.</p>
               </div>
             ) : (
               articles.map((article) => (
-                <div key={article.id} className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl flex items-center justify-between gap-4">
+                <div key={article.id} className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl flex items-center justify-between gap-4">
                   <div className="flex gap-4">
                     <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/20">
                       <FileText size={20} />
@@ -1371,13 +1371,13 @@ export default function AdminDashboard() {
 
           <div className="grid gap-4">
             {filteredUsers.length === 0 ? (
-              <div className="text-center py-12 bg-[#111018]/30 rounded-2xl border border-white/5">
+              <div className="text-center py-12 bg-card-dark/30 rounded-2xl border border-white/5">
                 <Users size={32} className="mx-auto text-slate-600 mb-2" />
                 <p className="text-xs text-slate-500">No member accounts loaded.</p>
               </div>
             ) : (
               filteredUsers.map((user) => (
-                <div key={user.id} className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div key={user.id} className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-600/30 to-blue-500/10 border border-purple-500/20 flex items-center justify-center font-bold text-purple-400 text-sm">
                       {user.name[0].toUpperCase()}
@@ -1420,7 +1420,7 @@ export default function AdminDashboard() {
           </div>
           <div className="grid gap-4">
             {signals.map((sig) => (
-              <div key={sig.id} className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl flex items-center gap-4">
+              <div key={sig.id} className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl flex items-center gap-4">
                 <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center font-bold text-sm", 
                   sig.direction === 'BUY' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
                 )}>
@@ -1462,7 +1462,7 @@ export default function AdminDashboard() {
           </div>
           <div className="grid gap-4">
             {blogPosts.map((post) => (
-              <div key={post.id} className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl">
+              <div key={post.id} className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl">
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="font-bold text-base text-slate-200">{post.title}</h3>
@@ -1490,7 +1490,7 @@ export default function AdminDashboard() {
           </div>
           <div className="grid gap-4">
             {mockEducationModules.map((module) => (
-              <div key={module.id} className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl">
+              <div key={module.id} className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
@@ -1525,13 +1525,13 @@ export default function AdminDashboard() {
           </div>
           <div className="grid gap-4">
             {transactions.length === 0 ? (
-              <div className="text-center py-12 bg-[#111018]/30 rounded-2xl border border-white/5">
+              <div className="text-center py-12 bg-card-dark/30 rounded-2xl border border-white/5">
                 <DollarSign size={32} className="mx-auto text-slate-600 mb-2" />
                 <p className="text-xs text-slate-500">No transactions recorded.</p>
               </div>
             ) : (
               transactions.map((tx) => (
-                <div key={tx.id} className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl flex items-center justify-between">
+                <div key={tx.id} className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center">
                       <DollarSign size={20} />
@@ -1563,7 +1563,7 @@ export default function AdminDashboard() {
           </div>
           <div className="grid gap-4">
             {notifications.map((notif) => (
-              <div key={notif.id} className={cn("bg-[#111018]/50 border border-white/5 p-5 rounded-2xl flex items-start gap-4", 
+              <div key={notif.id} className={cn("bg-card-dark/50 border border-white/5 p-5 rounded-2xl flex items-start gap-4",
                 !notif.read && "border-purple-500/20 bg-purple-500/[0.01]"
               )}>
                 <div className="p-3 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded-xl">
@@ -1583,16 +1583,16 @@ export default function AdminDashboard() {
       {/* Settings Tab */}
       {activeTab === "settings" && (
         <div className="space-y-6 px-6 sm:px-8 max-w-3xl">
-          <div className="bg-[#111018]/50 border border-white/5 p-6 rounded-2xl space-y-4">
+          <div className="bg-card-dark/50 border border-white/5 p-6 rounded-2xl space-y-4">
             <h3 className="text-base font-bold font-display text-white uppercase tracking-wider">General Configurations</h3>
             <div className="space-y-3 text-sm">
               <div>
                 <label className="block text-slate-400 font-bold text-xs uppercase mb-1">Platform Name</label>
-                <Input defaultValue="Empire Of Forex" className="bg-[#161520] border-white/5" />
+                <Input defaultValue="Empire Of Forex" className="bg-elevated-dark border-white/5" />
               </div>
               <div>
                 <label className="block text-slate-400 font-bold text-xs uppercase mb-1">System Mail</label>
-                <Input defaultValue="noreply@empireforex.com" className="bg-[#161520] border-white/5" />
+                <Input defaultValue="noreply@empireforex.com" className="bg-elevated-dark border-white/5" />
               </div>
             </div>
             <div className="pt-3">
@@ -1623,24 +1623,24 @@ export default function AdminDashboard() {
             <h2 className="text-xl font-bold font-display uppercase text-white">Analytics & Traffic Overview</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl">
+            <div className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl">
               <p className="text-slate-400 font-bold text-xs uppercase">Unique Visitors</p>
               <h3 className="text-2xl font-black text-white font-display mt-2">24,592</h3>
               <p className="text-[10px] text-emerald-400 font-bold mt-1">+12.5% vs Last Month</p>
             </div>
-            <div className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl">
+            <div className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl">
               <p className="text-slate-400 font-bold text-xs uppercase">Page Views</p>
               <h3 className="text-2xl font-black text-white font-display mt-2">142,845</h3>
               <p className="text-[10px] text-emerald-400 font-bold mt-1">+18.2% vs Last Month</p>
             </div>
-            <div className="bg-[#111018]/50 border border-white/5 p-5 rounded-2xl">
+            <div className="bg-card-dark/50 border border-white/5 p-5 rounded-2xl">
               <p className="text-slate-400 font-bold text-xs uppercase">Avg. Session Duration</p>
               <h3 className="text-2xl font-black text-white font-display mt-2">4m 32s</h3>
               <p className="text-[10px] text-rose-400 font-bold mt-1">-1.5% vs Last Month</p>
             </div>
           </div>
 
-          <div className="bg-[#111018]/50 border border-white/5 p-6 rounded-2xl">
+          <div className="bg-card-dark/50 border border-white/5 p-6 rounded-2xl">
             <h3 className="text-base font-bold font-display text-white uppercase mb-6">Traffic & Pageview Trends</h3>
             <div className="h-[250px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -1655,15 +1655,15 @@ export default function AdminDashboard() {
                 ]}>
                   <defs>
                     <linearGradient id="colorVisitors" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#A855F7" stopOpacity={0.8}/>
-                      <stop offset="95%" stopColor="#A855F7" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.03)" vertical={false} />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10}} dy={10} />
                   <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 10}} />
                   <RechartsTooltip contentStyle={{ backgroundColor: '#111016', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px' }} />
-                  <Area type="monotone" dataKey="pageviews" name="Page Views" stroke="#A855F7" fillOpacity={1} fill="url(#colorVisitors)" />
+                  <Area type="monotone" dataKey="pageviews" name="Page Views" stroke="var(--color-primary)" fillOpacity={1} fill="url(#colorVisitors)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -1678,7 +1678,7 @@ export default function AdminDashboard() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="w-full max-w-2xl rounded-3xl border border-white/10 bg-[#111018] p-6 shadow-2xl"
+              className="w-full max-w-2xl rounded-3xl border border-white/10 bg-card-dark p-6 shadow-2xl"
             >
               <div className="mb-5 flex items-center justify-between">
                 <div>
@@ -1694,11 +1694,11 @@ export default function AdminDashboard() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">Title</label>
-                    <Input name="title" value={formDate.title} onChange={handleInputChange} className="bg-[#161520] border-white/5" placeholder="Article title" />
+                    <Input name="title" value={formDate.title} onChange={handleInputChange} className="bg-elevated-dark border-white/5" placeholder="Article title" />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">Category</label>
-                    <select name="category" value={formDate.category} onChange={handleInputChange} className="w-full rounded-xl border border-white/10 bg-[#161520] px-3 py-2.5 text-sm text-slate-200 outline-none">
+                    <select name="category" value={formDate.category} onChange={handleInputChange} className="w-full rounded-xl border border-white/10 bg-elevated-dark px-3 py-2.5 text-sm text-slate-200 outline-none">
                       <option value="Education">Education</option>
                       <option value="Analysis">Analysis</option>
                       <option value="Blog">Blog</option>
@@ -1710,22 +1710,22 @@ export default function AdminDashboard() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">Author</label>
-                    <Input name="author" value={formDate.author} onChange={handleInputChange} className="bg-[#161520] border-white/5" placeholder="Author name" />
+                    <Input name="author" value={formDate.author} onChange={handleInputChange} className="bg-elevated-dark border-white/5" placeholder="Author name" />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">Read Time</label>
-                    <Input name="readTime" value={formDate.readTime} onChange={handleInputChange} className="bg-[#161520] border-white/5" placeholder="5 min" />
+                    <Input name="readTime" value={formDate.readTime} onChange={handleInputChange} className="bg-elevated-dark border-white/5" placeholder="5 min" />
                   </div>
                 </div>
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">Excerpt</label>
-                  <textarea name="excerpt" value={formDate.excerpt} onChange={handleInputChange} rows={3} className="w-full rounded-xl border border-white/10 bg-[#161520] px-3 py-2.5 text-sm text-slate-200 outline-none" placeholder="Short summary" />
+                  <textarea name="excerpt" value={formDate.excerpt} onChange={handleInputChange} rows={3} className="w-full rounded-xl border border-white/10 bg-elevated-dark px-3 py-2.5 text-sm text-slate-200 outline-none" placeholder="Short summary" />
                 </div>
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">Content</label>
-                  <textarea name="content" value={formDate.content} onChange={handleInputChange} rows={8} className="w-full rounded-xl border border-white/10 bg-[#161520] px-3 py-2.5 text-sm text-slate-200 outline-none" placeholder="Write article content" />
+                  <textarea name="content" value={formDate.content} onChange={handleInputChange} rows={8} className="w-full rounded-xl border border-white/10 bg-elevated-dark px-3 py-2.5 text-sm text-slate-200 outline-none" placeholder="Write article content" />
                 </div>
 
                 <div className="flex justify-end gap-3 pt-2">
@@ -1748,7 +1748,7 @@ export default function AdminDashboard() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#111018] border border-white/5 max-w-sm w-full rounded-2xl p-6 shadow-2xl space-y-4"
+              className="bg-card-dark border border-white/5 max-w-sm w-full rounded-2xl p-6 shadow-2xl space-y-4"
             >
               <h3 className="text-base font-bold font-display text-white uppercase">Confirm User Deletion</h3>
               <p className="text-xs text-slate-400 leading-relaxed">

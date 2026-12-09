@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { User } from '@/types';
-import { clearAuthSession, normalizeAuthUser } from '@/lib/authUtils';
+import { clearAuthSession, getLoginPath, normalizeAuthUser } from '@/lib/authUtils';
 import { signOut } from 'next-auth/react';
 import apiClient from '@/lib/api';
 
@@ -79,7 +79,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       // Ignore if next-auth is not in an active session
     }
     if (typeof window !== 'undefined') {
-      window.location.href = '/login';
+      window.location.href = getLoginPath(window.location.pathname);
     }
   },
 }));

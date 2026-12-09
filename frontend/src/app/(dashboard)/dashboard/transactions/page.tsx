@@ -1016,7 +1016,7 @@ export default function RefinedTransactionsPage() {
               aria-modal="true"
               aria-labelledby="transaction-receipt-title"
               tabIndex={-1}
-              className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#09090D] border border-white/10 rounded-3xl p-6 shadow-2xl text-white space-y-6"
+              className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-panel-dark border border-white/10 rounded-3xl p-6 shadow-2xl text-white space-y-6"
             >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-white/10 pb-4">

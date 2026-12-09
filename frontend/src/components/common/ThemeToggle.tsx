@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useThemeStore } from '@/store/themeStore';
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ className = '' }: { className?: string }) {
   const [mounted, setMounted] = useState(false);
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
@@ -13,18 +13,29 @@ export default function ThemeToggle() {
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted) {
+    return (
+      <div className={`w-8 h-8 rounded-lg border border-slate-200 dark:border-white/10 ${className}`} />
+    );
+  }
+
+  const isDark = theme === 'dark';
 
   return (
     <button
       onClick={toggleTheme}
-      className="p-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-      aria-label="Toggle theme"
+      className={`relative inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-all duration-200 ${
+        isDark
+          ? 'bg-white/[0.04] border-white/10 text-amber-400 hover:bg-white/[0.08] hover:border-white/20'
+          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900'
+      } ${className}`}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {theme === 'light' ? (
-        <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+      {isDark ? (
+        <Sun className="w-4 h-4 transition-transform duration-200 hover:rotate-45" />
       ) : (
-        <Sun className="w-5 h-5 text-yellow-500" />
+        <Moon className="w-4 h-4 transition-transform duration-200 hover:-rotate-12" />
       )}
     </button>
   );

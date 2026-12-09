@@ -95,7 +95,7 @@ export default function SignalDetailModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-md animate-fadeInUp">
       <div 
-        className="relative w-full max-w-2xl bg-[#09090D] border border-white/10 rounded-3xl shadow-2xl overflow-hidden text-white my-8"
+        className="relative w-full max-w-2xl bg-panel-dark border border-white/10 rounded-3xl shadow-2xl overflow-hidden text-white my-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Glow ambient background behind header */}
@@ -125,7 +125,7 @@ export default function SignalDetailModal({
                 </span>
               </div>
               <p className="text-xs text-zinc-400 flex items-center gap-2 mt-0.5">
-                <Clock className="w-3.5 h-3.5 text-[#FF6B00]" />
+                <Clock className="w-3.5 h-3.5 text-primary" />
                 <span>Timeframe: <strong className="text-white">{signal.timeframe || '4H'}</strong></span>
                 <span>•</span>
                 <span>{t('tradingSignals.reliability', 'Accuracy')}: <strong className="text-emerald-400">{signal.accuracy || 88}%</strong></span>
@@ -147,14 +147,14 @@ export default function SignalDetailModal({
           <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white/[0.03] border border-white/5 text-center">
             <div>
               <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">{t('common.status', 'Status')}</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FF6B00]/15 text-[#FF8C33] text-xs font-bold border border-[#FF6B00]/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/15 text-brand-sage text-xs font-bold border border-primary/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                 {signal.status || t('common.active', 'Active')}
               </span>
             </div>
             <div>
               <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">{t('tradingSignals.riskRewardRatio', 'Risk : Reward')}</span>
-              <span className="text-sm font-black text-[#FF8C33]">1 : {rrRatio}</span>
+              <span className="text-sm font-black text-brand-sage">1 : {rrRatio}</span>
             </div>
             <div>
               <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">{t('tradingSignals.reliability', 'Reliability')}</span>
@@ -163,9 +163,9 @@ export default function SignalDetailModal({
           </div>
 
           {/* Interactive Price Ladder Visualizer */}
-          <div className="space-y-3 bg-[#111116] p-5 rounded-2xl border border-white/10">
+          <div className="space-y-3 bg-card-dark p-5 rounded-2xl border border-white/10">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-[#FF6B00]" />
+              <BarChart2 className="w-4 h-4 text-primary" />
               {t('tradingSignals.targetLadder', 'Target Price Execution Ladder')}
             </h3>
 
@@ -252,19 +252,19 @@ export default function SignalDetailModal({
               </div>
 
               {/* Entry Zone */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[#FF6B00]/15 border border-[#FF6B00]/30 group hover:border-[#FF6B00]/50 transition-colors">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-primary/15 border border-primary/30 group hover:border-primary/50 transition-colors">
                 <div className="flex items-center gap-2.5">
-                  <TrendingUp className="w-4 h-4 text-[#FF6B00]" />
+                  <TrendingUp className="w-4 h-4 text-primary" />
                   <div>
                     <span className="text-xs font-extrabold text-white">{t('tradingSignals.entry', 'Entry Price')}</span>
-                    <span className="text-[10px] text-[#FF8C33] block font-mono">Execution Trigger Level</span>
+                    <span className="text-[10px] text-brand-sage block font-mono">Execution Trigger Level</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono font-extrabold text-base text-[#FF8C33]">{entry || '—'}</span>
+                  <span className="font-mono font-extrabold text-base text-brand-sage">{entry || '—'}</span>
                   <button 
                     onClick={() => handleCopyField(entry, 'Entry')} 
-                    className="p-1.5 rounded-lg bg-[#FF6B00]/20 hover:bg-[#FF6B00]/30 text-[#FF8C33] transition-colors"
+                    className="p-1.5 rounded-lg bg-primary/20 hover:bg-primary/30 text-brand-sage transition-colors"
                     title="Copy Entry Price"
                   >
                     {copiedField === 'Entry' ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5" />}
@@ -297,9 +297,9 @@ export default function SignalDetailModal({
           </div>
 
           {/* Technical Rationale / Smart Money Analysis */}
-          <div className="bg-[#111116] p-5 rounded-2xl border border-white/5 space-y-2">
+          <div className="bg-card-dark p-5 rounded-2xl border border-white/5 space-y-2">
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#FF8C33]" />
+              <Sparkles className="w-4 h-4 text-brand-sage" />
               {t('tradingSignals.analysisNotes', 'Institutional Setup Analysis')}
             </h4>
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-light">
@@ -308,10 +308,10 @@ export default function SignalDetailModal({
           </div>
 
           {/* Social Sentiment Gauge */}
-          <div className="bg-[#111116]/60 p-4 rounded-2xl border border-white/5 space-y-3">
+          <div className="bg-card-dark/60 p-4 rounded-2xl border border-white/5 space-y-3">
             <div className="flex items-center justify-between text-xs font-bold">
               <span className="text-zinc-400 flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-[#FF6B00]" />
+                <Info className="w-3.5 h-3.5 text-primary" />
                 Community Sentiment ({totalVotes} votes)
               </span>
               <span className="text-emerald-400">{bullPercent}% Bullish</span>
@@ -360,14 +360,14 @@ export default function SignalDetailModal({
               }}
               className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
             >
-              <Calculator className="w-4 h-4 text-[#FF8C33]" />
+              <Calculator className="w-4 h-4 text-brand-sage" />
               {t('tradingSignals.calculatorTitle', 'Calculate Lot Size')}
             </button>
           )}
 
           <button
             onClick={handleCopyAll}
-            className="w-full sm:flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-[#FF6B00] to-[#FF8C33] text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all"
+            className="w-full sm:flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-primary to-brand-sage text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
             {copied ? (
               <>

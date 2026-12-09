@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { getApiBaseUrl } from './apiUrl';
-import { clearAuthSession } from './authUtils';
+import { clearAuthSession, getLoginPath } from './authUtils';
 
 const apiClient = axios.create({
   baseURL: getApiBaseUrl(),
@@ -46,7 +46,7 @@ apiClient.interceptors.response.use(
       ) {
         clearAuthSession();
         if (!window.location.pathname.startsWith('/home')) {
-          window.location.href = '/login';
+          window.location.href = getLoginPath(window.location.pathname);
         }
       }
     }

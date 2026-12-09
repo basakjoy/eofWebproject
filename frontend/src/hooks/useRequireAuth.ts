@@ -42,6 +42,7 @@ export function useRequireAdmin(redirectTo = '/home') {
     '/admin/deposits': ['view_deposits', 'manage_deposits'],
     '/admin/support': ['view_support', 'manage_support'],
     '/admin/logs': ['view_activity_logs'],
+    '/admin/trade-history': ['view_trade_history', 'manage_trade_history'],
   };
   const matchedRoute = Object.keys(routePermissions)
     .sort((a, b) => b.length - a.length)
@@ -65,7 +66,7 @@ export function useRequireAdmin(redirectTo = '/home') {
     if (!hasHydrated) return;
 
     if (!isAuthenticated || !token || !user) {
-      router.replace('/login');
+      router.replace('/admin/login');
       return;
     }
 
@@ -100,7 +101,7 @@ export function useRequireSuperAdmin() {
     if (!hasHydrated) return;
 
     if (!isAuthenticated || !token || !user) {
-      router.replace('/login');
+      router.replace('/super-admin/login');
       return;
     }
     if (!isSuperAdminUser(user)) {

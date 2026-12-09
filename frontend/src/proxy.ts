@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { locales, defaultLocale, type Locale } from './i18n/routing';
+import { locales, type Locale } from './i18n/routing';
 
 const localePattern = new RegExp(`^/(${locales.join('|')})(?:/(.*)|$)`);
 
@@ -8,6 +8,27 @@ export default function proxy(request: NextRequest) {
 
   // Match locale-prefixed routes, e.g. /bn, /hi/services, /ur/trading-signals
   const match = pathname.match(localePattern);
+  const routePath = match ? `/${match[2] || ''}` : pathname;
+  const port = request.nextUrl.port;
+  const targetPort =
+    port === '3001' && (routePath === '/super-admin' || routePath.startsWith('/super-admin/'))
+      ? '3002'
+      : port === '3002' && (routePath === '/admin' || routePath.startsWith('/admin/'))
+        ? '3001'
+        : undefined;
+
+  if (targetPort) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.port = targetPort;
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  if (routePath === '/' && (port === '3001' || port === '3002')) {
+    const loginPath = port === '3001' ? '/admin/login' : '/super-admin/login';
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = match ? `/${match[1]}${loginPath}` : loginPath;
+    return NextResponse.redirect(redirectUrl);
+  }
 
   if (match) {
     const locale = match[1] as Locale;

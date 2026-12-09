@@ -1,360 +1,539 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { TrendingUp, TrendingDown, Clock, ArrowRight, Zap, Loader2, Copy, Check, Target, ShieldAlert, Sparkles } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { signalsApi, SignalRecord } from '@/lib/signalsApi';
+import { MotionConfig, motion, useInView, useReducedMotion } from 'framer-motion';
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Copy,
+  Cpu,
+  Radar,
+  RefreshCw,
+  ShieldCheck,
+  TrendingDown,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react';
+import { signalsApi, type SignalRecord } from '@/lib/signalsApi';
 import { getLocalizedPath, useLanguage } from '@/context/LanguageContext';
 
-const FALLBACK_SIGNALS: SignalRecord[] = [
-  {
-    id: 'fb-1',
-    pair: 'XAU/USD',
-    type: 'BUY',
-    status: 'ACTIVE',
-    entryPrice: 2642.50,
-    takeProfit: 2685.00,
-    takeProfit1: 2665.00,
-    stopLoss: 2628.00,
-    accuracy: 91,
-    timeframe: '4H',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'fb-2',
-    pair: 'BTC/USD',
-    type: 'BUY',
-    status: 'ACTIVE',
-    entryPrice: 68420.00,
-    takeProfit: 71500.00,
-    takeProfit1: 69800.00,
-    stopLoss: 66900.00,
-    accuracy: 89,
-    timeframe: '1D',
-    createdAt: new Date(Date.now() - 35 * 60000).toISOString(),
-  },
-  {
-    id: 'fb-3',
-    pair: 'EUR/USD',
-    type: 'BUY',
-    status: 'ACTIVE',
-    entryPrice: 1.0845,
-    takeProfit: 1.0960,
-    takeProfit1: 1.0910,
-    stopLoss: 1.0795,
-    accuracy: 86,
-    timeframe: '1H',
-    createdAt: new Date(Date.now() - 75 * 60000).toISOString(),
-  },
-];
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+// Shown only when you have an audited figure with a public report. Hidden while null.
+const VERIFIED_WIN_RATE: { value: string; reportUrl: string } | null = null;
+
+const FILTERS = ['all', 'crypto', 'forex', 'metals'] as const;
+type Filter = (typeof FILTERS)[number];
+type Status = 'loading' | 'ready' | 'error';
+type Translate = (key: string, fallback: string) => string;
+
+function categoryOf(pair: string): Exclude<Filter, 'all'> {
+  const p = pair.toUpperCase();
+  if (['BTC', 'ETH', 'SOL'].some((s) => p.includes(s))) return 'crypto';
+  if (['XAU', 'XAG', 'GOLD'].some((s) => p.includes(s))) return 'metals';
+  return 'forex';
+}
+
+function timeAgo(iso: string | Date, now: number, locale: string) {
+  const minutes = Math.round((new Date(iso).getTime() - now) / 60000);
+  if (!Number.isFinite(minutes)) return null;
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+  if (Math.abs(minutes) < 60) return format.format(minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (Math.abs(hours) < 24) return format.format(hours, 'hour');
+  return format.format(Math.round(hours / 24), 'day');
+}
+
+/** Active signals from the API. Never substitutes sample data. */
+function useActiveSignals() {
+  const [signals, setSignals] = useState<SignalRecord[]>([]);
+  const [status, setStatus] = useState<Status>('loading');
+  const [isFetching, setIsFetching] = useState(true);
+  const [updatedAt, setUpdatedAt] = useState(0);
+  const latestRequest = useRef(0);
+
+  const load = useCallback(async () => {
+    const request = ++latestRequest.current;
+    setIsFetching(true);
+    try {
+      const response = await signalsApi.getAllSignals({ status: 'active', limit: 6 });
+      if (request !== latestRequest.current) return;
+      // Covers clients that report failure in the result instead of throwing.
+      if ((response as { success?: boolean }).success === false || !Array.isArray(response.data)) {
+        throw new Error('Signals request failed');
+      }
+      setSignals(response.data.slice(0, 5));
+      setUpdatedAt(Date.now());
+      setStatus('ready');
+    } catch {
+      if (request !== latestRequest.current) return;
+      // Clear old rows so stale prices are never presented as current.
+      setSignals([]);
+      setStatus('error');
+    } finally {
+      if (request === latestRequest.current) setIsFetching(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    return () => {
+      latestRequest.current += 1;
+    };
+  }, [load]);
+
+  return { signals, status, isFetching, updatedAt, reload: load };
+}
+
+/* ---------- Ticker built from the real active signals ---------- */
+
+function SignalTicker({ signals }: { signals: SignalRecord[] }) {
+  // Repeat short lists so one group is wide enough to fill the screen.
+  const group = Array.from({ length: Math.ceil(10 / signals.length) }, () => signals).flat();
+
+  return (
+    <div
+      aria-hidden="true"
+      dir="ltr"
+      className="group overflow-hidden border-y border-slate-200/80 bg-slate-50 py-3 dark:border-white/[0.06] dark:bg-white/[0.02]"
+    >
+      <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0 gap-10 pr-10">
+            {group.map((signal, i) => (
+              <span key={`${signal.id}-${i}`} className="flex items-center gap-2 whitespace-nowrap text-xs font-semibold">
+                <span className="text-slate-900 dark:text-white">{signal.pair}</span>
+                <span
+                  className={
+                    signal.type?.toUpperCase() === 'BUY'
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
+                  }
+                >
+                  {signal.type}
+                </span>
+                <span className="tabular-nums text-slate-500 dark:text-zinc-400">@ {signal.entryPrice}</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Risk and reward drawn to scale from the signal's own levels ---------- */
+
+function RiskRewardBar({ entry, target, stop, t }: { entry: number; target: number; stop: number; t: Translate }) {
+  const risk = Math.abs(entry - stop);
+  const reward = Math.abs(target - entry);
+  // Draw only when the entry sits between the stop and the target.
+  if (!((target - entry) * (entry - stop) > 0)) return null;
+  const entryAt = (risk / (risk + reward)) * 100;
+  const grow = {
+    initial: { scaleX: 0 },
+    animate: { scaleX: 1 },
+    transition: { duration: 1, delay: 0.35, ease: EASE },
+  };
+
+  return (
+    <div className="mt-4 flex items-center gap-3">
+      <div dir="ltr" aria-hidden="true" className="relative h-1.5 flex-1">
+        <motion.span
+          {...grow}
+          className="absolute inset-y-0 left-0 origin-right rounded-l-full bg-rose-500/70"
+          style={{ width: `${entryAt}%` }}
+        />
+        <motion.span
+          {...grow}
+          className="absolute inset-y-0 right-0 origin-left rounded-r-full bg-emerald-500/80"
+          style={{ width: `${100 - entryAt}%` }}
+        />
+        <span
+          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--accent)] bg-white dark:bg-[#0B111C]"
+          style={{ left: `${entryAt}%` }}
+        />
+      </div>
+      <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600 dark:text-zinc-400">
+        {t('liveSignals.riskReward', 'Risk to reward')} <bdi dir="ltr">1:{(reward / risk).toFixed(1)}</bdi>
+      </span>
+    </div>
+  );
+}
+
+/* ---------- One signal ---------- */
+
+interface SignalCardProps {
+  signal: SignalRecord;
+  index: number;
+  now: number;
+  locale: string;
+  t: Translate;
+}
+
+function SignalCard({ signal, index, now, locale, t }: SignalCardProps) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const isBuy = signal.type?.toUpperCase() === 'BUY';
+  const target = signal.takeProfit1 || signal.takeProfit;
+  const age = signal.createdAt ? timeAgo(signal.createdAt, now, locale) : null;
+  const tone = isBuy
+    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+    : 'bg-rose-500/10 text-rose-700 dark:text-rose-400';
+
+  useEffect(() => {
+    if (copyState === 'idle') return;
+    const id = setTimeout(() => setCopyState('idle'), 1800);
+    return () => clearTimeout(id);
+  }, [copyState]);
+
+  const copy = async () => {
+    const text = `${signal.type} ${signal.pair} | Entry: ${signal.entryPrice} | TP: ${target} | SL: ${signal.stopLoss}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
+  };
+
+  const levels = [
+    { label: t('liveSignals.stopLoss', 'Stop loss'), value: signal.stopLoss, color: 'text-rose-600 dark:text-rose-400' },
+    { label: t('liveSignals.entry', 'Entry'), value: signal.entryPrice, color: 'text-slate-900 dark:text-white' },
+    { label: t('liveSignals.takeProfit', 'Take profit'), value: target, color: 'text-emerald-600 dark:text-emerald-400' },
+    {
+      label: t('liveSignals.confidence', 'Confidence'),
+      value: signal.accuracy != null ? `${signal.accuracy}%` : '—',
+      color: 'text-[var(--accent)]',
+    },
+  ];
+
+  return (
+    <motion.li
+      initial={{ opacity: 0, x: 32 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.6, delay: index * 0.1, ease: EASE }}
+      className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] dark:border-white/[0.08] dark:bg-white/[0.02] sm:p-5"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+            {isBuy ? <TrendingUp size={20} /> : <TrendingDown size={20} />}
+          </span>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">{signal.pair}</h4>
+              <span className={`rounded px-2 py-0.5 text-xs font-bold ${tone}`}>{signal.type}</span>
+            </div>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-slate-500 dark:text-zinc-400">
+              {signal.timeframe && (
+                <span>
+                  {t('liveSignals.timeframe', 'Timeframe')} {signal.timeframe}
+                </span>
+              )}
+              {age && (
+                <span className="flex items-center gap-1">
+                  <Clock size={12} aria-hidden="true" />
+                  {age}
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={copy}
+          aria-label={`${t('liveSignals.copy', 'Copy')} ${signal.pair}`}
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] dark:border-white/10 dark:text-zinc-300"
+        >
+          <motion.span key={copyState} initial={{ scale: 0.5 }} animate={{ scale: 1 }} aria-hidden="true">
+            {copyState === 'copied' ? (
+              <Check size={14} className="text-emerald-500" />
+            ) : (
+              <Copy size={14} className="text-[var(--accent)]" />
+            )}
+          </motion.span>
+          <span role="status">
+            {copyState === 'copied'
+              ? t('liveSignals.copied', 'Copied')
+              : copyState === 'failed'
+                ? t('liveSignals.copyFailed', 'Copy failed')
+                : t('liveSignals.copy', 'Copy')}
+          </span>
+        </button>
+      </div>
+
+      <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {levels.map((level) => (
+          <div key={level.label} className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-black/30">
+            <dt className="text-xs text-slate-500 dark:text-zinc-400">{level.label}</dt>
+            <dd className={`mt-0.5 text-sm font-bold tabular-nums ${level.color}`}>{level.value ?? '—'}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <RiskRewardBar entry={Number(signal.entryPrice)} target={Number(target)} stop={Number(signal.stopLoss)} t={t} />
+    </motion.li>
+  );
+}
+
+function Notice({ title, body, action }: { title: string; body: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div role="status" className="flex min-h-[280px] flex-col items-center justify-center px-6 text-center">
+      <span aria-hidden="true" className="relative flex h-14 w-14 items-center justify-center rounded-full text-[var(--accent)]">
+        <span className="absolute inset-0 rounded-full border border-[var(--accent)] opacity-40 motion-safe:animate-ping" />
+        <Radar size={26} />
+      </span>
+      <p className="mt-5 text-base font-semibold text-slate-900 dark:text-white">{title}</p>
+      <p className="mt-1 max-w-xs text-sm text-slate-500 dark:text-zinc-400">{body}</p>
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          className="mt-4 rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Section ---------- */
 
 export default function LiveSignalsSection() {
   const { locale, t } = useLanguage();
-  const [signals, setSignals] = useState<SignalRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [activeFilter, setActiveFilter] = useState<'all' | 'crypto' | 'forex' | 'metals'>('all');
+  const { signals, status, isFetching, updatedAt, reload } = useActiveSignals();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [activeFeature, setActiveFeature] = useState(0);
 
-  useEffect(() => {
-    const fetchSignals = async () => {
-      try {
-        const response = await signalsApi.getAllSignals({ status: 'active', limit: 6 });
-        const data = Array.isArray(response.data) ? response.data : [];
-        if (data.length > 0) {
-          setSignals(data.slice(0, 5));
-        } else {
-          setSignals(FALLBACK_SIGNALS);
-        }
-      } catch (error) {
-        setSignals(FALLBACK_SIGNALS);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchSignals();
-  }, []);
+  const featuresRef = useRef<HTMLUListElement>(null);
+  const featuresInView = useInView(featuresRef);
+  const reduceMotion = useReducedMotion();
 
-  const handleCopy = (signal: SignalRecord, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const text = `${signal.type} ${signal.pair} | Entry: ${signal.entryPrice} | TP: ${signal.takeProfit1 || signal.takeProfit} | SL: ${signal.stopLoss}`;
-    navigator.clipboard?.writeText(text);
-    setCopiedId(signal.id);
-    setTimeout(() => setCopiedId(null), 1800);
-  };
-
-  const filteredSignals = signals.filter((sig) => {
-    if (activeFilter === 'all') return true;
-    const pair = sig.pair.toUpperCase();
-    if (activeFilter === 'crypto') return pair.includes('BTC') || pair.includes('ETH') || pair.includes('SOL');
-    if (activeFilter === 'metals') return pair.includes('XAU') || pair.includes('XAG') || pair.includes('GOLD');
-    if (activeFilter === 'forex') return !pair.includes('BTC') && !pair.includes('ETH') && !pair.includes('XAU');
-    return true;
-  });
-
-  const features = [
+  const features: { icon: LucideIcon; title: string; desc: string; href?: string }[] = [
     {
+      icon: Cpu,
       title: t('liveSignals.aiAnalysis', 'Machine Learning Cluster'),
       desc: t('liveSignals.aiAnalysisDesc', 'Neural pipelines scanning order flow across 50+ instruments 24/7'),
     },
     {
+      icon: Radar,
       title: t('liveSignals.institutionalFlow', 'Liquidity Imbalance Radar'),
       desc: t('liveSignals.institutionalFlowDesc', 'Institutional order book volume tracking before breakout confirmations'),
     },
-    {
-      title: t('liveSignals.verifiedAccuracy', '88.4% Verified Win Rate'),
+  ];
+  if (VERIFIED_WIN_RATE) {
+    features.push({
+      icon: ShieldCheck,
+      title: `${VERIFIED_WIN_RATE.value} ${t('liveSignals.winRate', 'verified win rate')}`,
       desc: t('liveSignals.verifiedAccuracyDesc', 'Audited historical accuracy across risk-managed setups'),
-    },
-  ];
+      href: VERIFIED_WIN_RATE.reportUrl,
+    });
+  }
+  const featureCount = features.length;
 
-  const avatarUrls = [
-    'https://randomuser.me/api/portraits/men/32.jpg',
-    'https://randomuser.me/api/portraits/women/44.jpg',
-    'https://randomuser.me/api/portraits/men/65.jpg',
-  ];
+  useEffect(() => {
+    if (!featuresInView || reduceMotion) return;
+    const id = setInterval(() => setActiveFeature((i) => (i + 1) % featureCount), 2800);
+    return () => clearInterval(id);
+  }, [featuresInView, reduceMotion, featureCount]);
+
+  const visible = filter === 'all' ? signals : signals.filter((s) => categoryOf(s.pair) === filter);
+  const terminalHref = getLocalizedPath('/trading-signals', locale);
 
   return (
-    <section className="py-20 sm:py-32 bg-[#030305] overflow-hidden relative border-t border-white/[0.06]">
-      {/* Background radial ambient lights */}
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] border border-[#FF6B00]/10 rounded-full pointer-events-none" />
-      <div className="absolute -top-32 right-[-15%] w-[800px] h-[800px] bg-gradient-to-br from-[#FF6B00]/10 via-[#FFb800]/5 to-transparent rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-[#FF3D00]/10 rounded-full blur-[150px] pointer-events-none" />
+    <MotionConfig reducedMotion="user">
+      <section className="relative overflow-hidden border-t border-slate-200/80 bg-white pb-20 [--accent:#1A73E8] dark:border-white/[0.06] dark:bg-[#06090F] dark:[--accent:#388BFD] sm:pb-28">
+        {status === 'ready' && signals.length > 0 ? <SignalTicker signals={signals} /> : null}
 
-      {/* Dynamic Marquee Ticker */}
-      <div className="bg-white/[0.02] backdrop-blur-md border-y border-white/[0.06] mb-12 sm:mb-20 overflow-hidden py-3 relative z-10">
-        <div className="animate-marquee hover:pause whitespace-nowrap">
-          <div className="flex gap-10 px-6">
-            {[
-              { pair: 'XAU/USD', rate: '2,642.50', change: '+1.45%', isPositive: true },
-              { pair: 'BTC/USD', rate: '68,420.00', change: '+3.82%', isPositive: true },
-              { pair: 'EUR/USD', rate: '1.0845', change: '+0.24%', isPositive: true },
-              { pair: 'GBP/USD', rate: '1.2980', change: '-0.12%', isPositive: false },
-              { pair: 'USD/JPY', rate: '152.10', change: '+0.35%', isPositive: true },
-              { pair: 'ETH/USD', rate: '2,640.80', change: '+4.15%', isPositive: true },
-              { pair: 'AUD/USD', rate: '0.6620', change: '+0.18%', isPositive: true },
-            ].map((ticker, i) => (
-              <div key={i} className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider">
-                <span className="text-zinc-400">{ticker.pair}</span>
-                <span className="text-white">{ticker.rate}</span>
-                <span className={`px-1.5 py-0.5 rounded text-[10px] ${ticker.isPositive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
-                  {ticker.change}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-site mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid lg:grid-cols-12 gap-10 sm:gap-14 lg:gap-16 items-center">
-          
-          {/* Left Column: Heading & Features (5 cols) */}
+        <div className="relative mx-auto grid max-w-site items-center gap-12 px-4 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-12 lg:gap-16">
+          {/* Heading and features */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-5 text-center lg:text-left space-y-8"
+            transition={{ duration: 0.7, ease: EASE }}
+            className="text-center lg:col-span-5 lg:text-start"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FF6B00]/10 border border-[#FF6B00]/20 text-xs font-semibold text-[#FF8C00]">
-              <span className="w-2 h-2 rounded-full bg-[#FF6B00] animate-pulse" />
-              <span className="uppercase tracking-widest">{t('liveSignals.title', 'Live Signals Desk')}</span>
-            </div>
-            
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
-              {t('liveSignals.title', 'Real-Time Signals')} <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8C00] to-[#FFb800]">
-                {t('liveSignals.subtitle', 'for Modern Traders.')}
-              </span>
+            <h2 className="text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+              {t('liveSignals.heading', 'Real-Time Signals')}
+              <span className="block text-[var(--accent)]">{t('liveSignals.subtitle', 'for Modern Traders.')}</span>
             </h2>
-            
-            <p className="text-base sm:text-lg text-zinc-300 leading-relaxed font-light">
-              {t('liveSignals.description', 'Our proprietary algorithmic engine analyzes order books across 50+ Tier-1 markets concurrently to broadcast high-probability trade set-ups.')}
+            <p className="mt-6 text-base leading-relaxed text-slate-600 dark:text-zinc-300 sm:text-lg">
+              {t(
+                'liveSignals.description',
+                'Our proprietary algorithmic engine analyzes order books across 50+ Tier-1 markets concurrently to broadcast high-probability trade set-ups.'
+              )}
             </p>
 
-            <div className="space-y-4 pt-2">
-              {features.map((feature, i) => (
-                <div key={i} className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FF6B00] to-[#FF8C00] flex items-center justify-center text-black shrink-0 shadow-md">
-                    <Zap size={16} className="fill-black" />
-                  </div>
-                  <div className="text-left">
-                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">{feature.title}</h4>
-                    <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">{feature.desc}</p>
-                  </div>
+            <ul ref={featuresRef} className="relative isolate mt-8 space-y-3 text-start">
+              {features.map(({ icon: Icon, title, desc, href }, i) => {
+                const active = activeFeature === i;
+                return (
+                  <li
+                    key={title}
+                    onPointerEnter={() => setActiveFeature(i)}
+                    className="relative flex items-start gap-4 rounded-2xl border border-slate-200/80 p-4 dark:border-white/[0.06]"
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="signals-feature-highlight"
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 220, damping: 28 }}
+                        className="pointer-events-none absolute -inset-px rounded-2xl border border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
+                      />
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
+                        active
+                          ? 'bg-[var(--accent)] text-white'
+                          : 'bg-[color-mix(in_srgb,var(--accent)_10%,white)] text-[var(--accent)] dark:bg-[color-mix(in_srgb,var(--accent)_16%,#06090F)]'
+                      }`}
+                    >
+                      <Icon size={20} />
+                    </span>
+                    <div className="relative z-10">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        {href ? (
+                          <a href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                            {title}
+                          </a>
+                        ) : (
+                          title
+                        )}
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-zinc-400">{desc}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <Link
+              href={terminalHref}
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[var(--accent)] px-8 py-4 text-sm font-bold text-white shadow-[0_8px_24px_-8px_var(--accent)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+            >
+              {t('liveSignals.viewAll', 'Open Signals Terminal')}
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1 rtl:rotate-180" />
+            </Link>
+          </motion.div>
+
+          {/* Signals terminal */}
+          <motion.div
+            initial={{ opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: EASE }}
+            className="min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/60 shadow-[0_30px_70px_-35px_rgba(15,23,42,0.35)] dark:border-white/[0.08] dark:bg-[#0B111C] lg:col-span-7"
+          >
+            <div className="relative flex flex-col gap-4 border-b border-slate-200/80 bg-white p-5 dark:border-white/[0.06] dark:bg-transparent sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+                    {t('liveSignals.panelTitle', 'Active signals')}
+                  </h3>
+                  <p className="mt-1 flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 rounded-full ${
+                        status === 'ready'
+                          ? 'bg-emerald-500 motion-safe:animate-pulse'
+                          : status === 'error'
+                            ? 'bg-rose-500'
+                            : 'bg-slate-400'
+                      }`}
+                    />
+                    {status === 'ready'
+                      ? `${t('liveSignals.updated', 'Updated')} ${new Date(updatedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`
+                      : status === 'error'
+                        ? t('liveSignals.offline', 'Feed unavailable')
+                        : t('liveSignals.loading', 'Loading signals')}
+                  </p>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={reload}
+                  disabled={isFetching}
+                  aria-label={t('liveSignals.refresh', 'Refresh signals')}
+                  className="rounded-full border border-slate-200 p-2.5 text-slate-600 transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:opacity-60 dark:border-white/10 dark:text-zinc-300"
+                >
+                  <RefreshCw size={16} className={isFetching ? 'motion-safe:animate-spin' : ''} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-black/40">
+                {FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
+                    className={`relative rounded-lg px-2 py-2 text-xs font-semibold capitalize transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+                      filter === f ? 'text-white' : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                    }`}
+                  >
+                    {filter === f && (
+                      <motion.span
+                        layoutId="signals-filter-pill"
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-[var(--accent)]"
+                      />
+                    )}
+                    <span className="relative">{t(`liveSignals.filter.${f}`, f)}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="pt-2">
-              <Link 
-                href={getLocalizedPath('/trading-signals', locale)}
-                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-white hover:bg-zinc-100 text-black font-bold text-sm rounded-full transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-[0_0_25px_rgba(255,255,255,0.2)]"
-              >
-                <span>{t('liveSignals.viewAll', 'Open Signals Terminal')}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <div className="scrollbar-hide max-h-[540px] overflow-y-auto p-4 sm:p-5" aria-busy={isFetching}>
+              {status === 'loading' ? (
+                <div aria-hidden="true" className="space-y-3">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-36 rounded-2xl bg-slate-200/70 motion-safe:animate-pulse dark:bg-white/[0.05]" />
+                  ))}
+                </div>
+              ) : status === 'error' ? (
+                <Notice
+                  title={t('liveSignals.errorTitle', 'Signals could not be loaded')}
+                  body={t('liveSignals.errorBody', 'Check your connection and try again.')}
+                  action={{ label: t('liveSignals.retry', 'Try again'), onClick: reload }}
+                />
+              ) : visible.length === 0 ? (
+                <Notice
+                  title={t('liveSignals.emptyTitle', 'No active signals right now')}
+                  body={
+                    filter === 'all'
+                      ? t('liveSignals.emptyBody', 'New setups appear here when they are published.')
+                      : t('liveSignals.emptyFilterBody', 'Try another market filter.')
+                  }
+                />
+              ) : (
+                // Keyed by filter, so cards replay their entrance after each change.
+                <ul key={filter} className="space-y-3">
+                  {visible.map((signal, i) => (
+                    <SignalCard key={signal.id} signal={signal} index={i} now={updatedAt} locale={locale} t={t} />
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-white px-5 py-4 text-xs dark:border-white/[0.06] dark:bg-transparent">
+              <span className="text-slate-500 dark:text-zinc-400">
+                {t('liveSignals.risk', 'Not financial advice. Trading can result in losses.')}
+              </span>
+              <Link href={terminalHref} className="flex items-center gap-1 font-bold text-[var(--accent)] hover:underline">
+                {t('liveSignals.fullTerminal', 'View full terminal')}
+                <ArrowRight size={14} className="rtl:rotate-180" />
               </Link>
             </div>
           </motion.div>
-
-          {/* Right Column: Interactive Live Signals Terminal Preview (7 cols) */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-7 relative"
-          >
-            <div className="relative rounded-[2.5rem] bg-[#0A0A10]/90 backdrop-blur-2xl border border-white/[0.08] shadow-[0_30px_90px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.1)] overflow-hidden">
-              
-              {/* Top glass reflection light */}
-              <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-
-              {/* Terminal Card Header */}
-              <div className="p-6 sm:p-8 border-b border-white/[0.06] bg-white/[0.02] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                    <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest">
-                      Live Feed Connected
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white mt-1">
-                    Institutional Alert Broadcasts
-                  </h3>
-                </div>
-
-                {/* Filter Tabs */}
-                <div className="flex items-center gap-1 p-1 rounded-xl bg-black/40 border border-white/5">
-                  {(['all', 'crypto', 'forex', 'metals'] as const).map((filter) => (
-                    <button
-                      key={filter}
-                      onClick={() => setActiveFilter(filter)}
-                      className={`px-3 py-1 rounded-lg text-xs font-mono font-bold capitalize transition-all ${
-                        activeFilter === filter
-                          ? 'bg-[#FF6B00] text-black shadow-md'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      {filter}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Signals List */}
-              <div className="p-5 sm:p-6 space-y-3.5 max-h-[460px] overflow-y-auto scrollbar-hide">
-                <AnimatePresence mode="popLayout">
-                  {filteredSignals.map((signal) => {
-                    const isUp = signal.type?.toUpperCase() === 'BUY';
-                    const isCopied = copiedId === signal.id;
-
-                    return (
-                      <motion.div 
-                        layout
-                        key={signal.id} 
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        whileHover={{ y: -3 }}
-                        className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.06] hover:border-[#FF6B00]/40 transition-all duration-300 group relative"
-                      >
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex items-center gap-3">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm ${
-                              isUp 
-                                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
-                                : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                            }`}>
-                              {isUp ? <TrendingUp size={20} /> : <TrendingDown size={20} />}
-                            </div>
-                            
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <h4 className="text-base font-extrabold text-white tracking-tight">{signal.pair}</h4>
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase font-mono ${
-                                  isUp ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
-                                }`}>
-                                  {signal.type}
-                                </span>
-                              </div>
-                              <span className="text-[11px] text-zinc-500 font-mono mt-0.5 block">
-                                Timeframe: {signal.timeframe || '4H'}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Quick Copy Signal Action */}
-                          <button
-                            onClick={(e) => handleCopy(signal, e)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white transition-all"
-                            title="Copy Signal Parameters"
-                          >
-                            {isCopied ? (
-                              <>
-                                <Check size={13} className="text-emerald-400" />
-                                <span className="text-emerald-400 font-bold">Copied!</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy size={13} className="text-[#FF8C00]" />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                        {/* Trade Parameters Grid */}
-                        <div className="grid grid-cols-3 gap-2.5">
-                          <div className="bg-[#05050A] p-2.5 rounded-xl border border-white/[0.05]">
-                            <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider block">
-                              Entry
-                            </span>
-                            <span className="text-xs sm:text-sm font-mono font-bold text-white">
-                              {signal.entryPrice}
-                            </span>
-                          </div>
-
-                          <div className="bg-emerald-500/[0.04] p-2.5 rounded-xl border border-emerald-500/15">
-                            <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider block">
-                              Target TP
-                            </span>
-                            <span className="text-xs sm:text-sm font-mono font-bold text-emerald-400">
-                              {signal.takeProfit1 || signal.takeProfit}
-                            </span>
-                          </div>
-
-                          <div className="bg-[#05050A] p-2.5 rounded-xl border border-white/[0.05]">
-                            <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider block">
-                              Confidence
-                            </span>
-                            <span className="text-xs sm:text-sm font-mono font-bold text-[#FF8C00]">
-                              {signal.accuracy ? `${signal.accuracy}%` : '89%'}
-                            </span>
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </div>
-
-              {/* Terminal Bottom Status Bar */}
-              <div className="p-4 bg-gradient-to-r from-[#FF6B00]/10 via-transparent to-[#FFb800]/10 border-t border-white/[0.05] flex items-center justify-between text-xs text-zinc-400">
-                <span className="flex items-center gap-2">
-                  <Sparkles size={13} className="text-[#FF8C00]" />
-                  <span>Real-time webhook latency: &lt; 20ms</span>
-                </span>
-                <Link href={getLocalizedPath('/trading-signals', locale)} className="text-[#FF8C00] font-bold hover:underline flex items-center gap-1">
-                  View Full Terminal <ArrowRight size={12} />
-                </Link>
-              </div>
-
-            </div>
-          </motion.div>
-
         </div>
-      </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

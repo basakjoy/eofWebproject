@@ -11,7 +11,7 @@ export default function AwardsSection() {
   ];
 
   return (
-    <section className="py-24 bg-[#020817] relative overflow-hidden border-t border-white/5">
+    <section className="py-24 bg-background relative overflow-hidden border-t border-white/5">
       <div className="container mx-auto px-6">
         <div className="grid lg:grid-cols-12 gap-16 items-center">
           

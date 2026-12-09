@@ -232,7 +232,7 @@ export default function EditArticlePage() {
 
             <div className="min-h-[500px]">
               {preview ? (
-                <div className="bg-white dark:bg-[#0d1929] border border-gray-200 dark:border-slate-800 rounded-2xl p-8 min-h-[500px]">
+                <div className="bg-white dark:bg-card-dark border border-gray-200 dark:border-slate-800 rounded-2xl p-8 min-h-[500px]">
                   {form.content ? <MarkdownPreview content={form.content} /> : (
                     <p className="text-gray-400 dark:text-slate-600 italic text-sm">Nothing to preview yet...</p>
                   )}
@@ -243,7 +243,7 @@ export default function EditArticlePage() {
                   onChange={e => setForm({ ...form, content: e.target.value })}
                   rows={24}
                   placeholder="Write your content in markdown..."
-                  className="w-full bg-white dark:bg-[#0d1929] border border-gray-200 dark:border-slate-800 rounded-2xl px-6 py-5 text-sm font-mono text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none placeholder:text-gray-300 dark:placeholder:text-slate-700 min-h-[500px] leading-relaxed"
+                  className="w-full bg-white dark:bg-card-dark border border-gray-200 dark:border-slate-800 rounded-2xl px-6 py-5 text-sm font-mono text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none placeholder:text-gray-300 dark:placeholder:text-slate-700 min-h-[500px] leading-relaxed"
                 />
               )}
             </div>

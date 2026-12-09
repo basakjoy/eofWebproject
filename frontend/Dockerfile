@@ -1,5 +1,5 @@
 # Multi-stage build for frontend
-FROM node:20-alpine AS dependencies
+FROM node:22-alpine AS dependencies
 
 WORKDIR /app
 
@@ -21,19 +21,22 @@ COPY next.config.ts ./
 COPY postcss.config.mjs ./
 COPY tailwind.config.ts ./
 COPY public ./public
+COPY messages ./messages
 COPY src ./src
 
 # Build Next.js application
+ARG NEXT_PUBLIC_API_URL=/api
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 RUN npm run build
 
 # Production stage
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
 # Install only production dependencies
 COPY package*.json ./
-RUN npm ci --include=dev
+RUN npm ci --omit=dev
 
 # Copy built application from builder
 COPY --from=builder /app/.next ./.next

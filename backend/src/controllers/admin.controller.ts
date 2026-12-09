@@ -1,15 +1,16 @@
 import { Request, Response } from 'express';
-import { prisma } from '../database';
 import { Prisma } from '@prisma/client';
+import { prisma } from '../database';
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
-import { AuthRequest } from '../middleware/auth';
+import { AuthRequest, isSuperAdminUser } from '../middleware/auth';
 import { Permission } from '../types/roles';
 import { verifyPasswordConfirmation } from '../modules/auth/reauth.service';
 import { writeAuditLog } from '../modules/audit/audit.service';
 import { isSystemRbacRole } from '../modules/rbac/rbac.service';
 
-const elevatedRoles = new Set(['admin', 'super_admin', 'marketing_admin', 'signal_admin', 'content_admin']);
+const elevatedRoles = new Set(['admin', 'super_admin', 'superadmin', 'marketing_admin', 'signal_admin', 'content_admin']);
+const accountTypeRoles = new Set(['user', 'trader', 'premium', 'investor']);
 
 const canGrantRole = (req: Request, role: string) => {
   if (!elevatedRoles.has(role)) return true;
@@ -35,14 +36,49 @@ export const getAllAdminUsers = async (req: Request, res: Response) => {
   try {
     const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const offset = Math.min(Math.max(Number(req.query.offset) || 0, 0), 10_000);
+    const category = req.query.category;
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    if (category !== undefined && category !== 'members') {
+      return res.status(400).json({ success: false, message: 'Invalid user category' });
+    }
+    const isSuperAdmin = isSuperAdminUser((req as AuthRequest).user);
+    const membersOnly = category === 'members' || !isSuperAdmin;
+    const where: Prisma.UserWhereInput = membersOnly
+      ? {
+        adminScope: null,
+        role: { in: [...accountTypeRoles] },
+      }
+      : {};
+    if (search) {
+      where.OR = [
+        { username: { contains: search, mode: 'insensitive' } },
+        { name: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
+        { phone: { contains: search, mode: 'insensitive' } },
+        { role: { contains: search, mode: 'insensitive' } },
+        { status: { contains: search, mode: 'insensitive' } },
+      ];
+    }
     const [users, total] = await Promise.all([
       prisma.user.findMany({
-        orderBy: { createdAt: 'desc' },
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit,
         skip: offset,
-        select: { id: true, name: true, email: true, role: true, status: true, createdAt: true, updatedAt: true },
+        select: {
+          id: true,
+          username: true,
+          name: true,
+          email: true,
+          phone: true,
+          role: true,
+          status: true,
+          lastLogin: true,
+          createdAt: true,
+          updatedAt: true,
+        },
       }),
-      prisma.user.count(),
+      prisma.user.count({ where }),
     ]);
     res.json({
       success: true,
@@ -90,12 +126,12 @@ export const getAdminUser = async (req: Request, res: Response) => {
 // Create admin user
 export const createAdminUser = async (req: Request, res: Response) => {
   try {
-    const { email, password, name, role = 'user' } = req.body;
+    const { email, password, name, username, phone, role = 'user' } = req.body;
 
-    if (!email || !password || !name) {
+    if (!email || !password || !name || !username) {
       return res.status(400).json({
         success: false,
-        message: 'name, email, and password are required',
+        message: 'name, username, email, and password are required',
       });
     }
 
@@ -117,14 +153,30 @@ export const createAdminUser = async (req: Request, res: Response) => {
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
-    const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-    if (existingUser) return res.status(409).json({ success: false, message: 'Email is already registered' });
+    const normalizedUsername = String(username).trim().toLowerCase();
+    const existingUser = await prisma.user.findFirst({
+      where: { OR: [{ email: normalizedEmail }, { username: normalizedUsername }] },
+      select: { email: true, username: true },
+    });
+    if (existingUser?.email === normalizedEmail) {
+      return res.status(409).json({ success: false, message: 'Email is already registered' });
+    }
+    if (existingUser?.username === normalizedUsername) {
+      return res.status(409).json({ success: false, message: 'Username is already taken' });
+    }
 
     const actorId = (req as AuthRequest).user!.userId;
     const [user] = await prisma.$transaction([
       prisma.user.create({
-        data: { name: String(name).trim(), email: normalizedEmail, password: await bcrypt.hash(password, 12), role: normalizedRole },
-        select: { id: true, name: true, email: true, role: true, status: true, createdAt: true, updatedAt: true },
+        data: {
+          name: String(name).trim(),
+          username: normalizedUsername,
+          email: normalizedEmail,
+          phone: phone ? String(phone).trim() : null,
+          password: await bcrypt.hash(password, 12),
+          role: normalizedRole,
+        },
+        select: { id: true, name: true, username: true, email: true, phone: true, role: true, status: true, createdAt: true, updatedAt: true },
       }),
       prisma.log.create({ data: { userId: actorId, action: 'ADMIN_USER_CREATED', ipAddress: req.ip } }),
     ]);
@@ -146,7 +198,7 @@ export const createAdminUser = async (req: Request, res: Response) => {
 export const updateAdminUser = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { name, role, status } = req.body;
+    const { name, username, phone, role, status } = req.body;
 
     const existingUser = await prisma.user.findUnique({
       where: { id },
@@ -168,7 +220,14 @@ export const updateAdminUser = async (req: Request, res: Response) => {
     }
 
     const sensitiveChange = role !== undefined || status !== undefined;
-    if (sensitiveChange && isSystemRbacRole(existingUser.userRole)) {
+    const isAccountTypeChange = role !== undefined &&
+      accountTypeRoles.has(String(role).toLowerCase()) &&
+      status === undefined;
+    if (
+      sensitiveChange &&
+      isSystemRbacRole(existingUser.userRole) &&
+      !(isAccountTypeChange && isSuperAdminUser(actor))
+    ) {
       await writeAuditLog({
         actorId: actor?.userId,
         action: 'AUTHORIZATION_DENIED',
@@ -194,12 +253,25 @@ export const updateAdminUser = async (req: Request, res: Response) => {
       return res.status(403).json({ success: false, message: 'You do not have permission to grant this role' });
     }
 
+    const normalizedUsername = username !== undefined ? String(username).trim().toLowerCase() : undefined;
+    if (normalizedUsername !== undefined) {
+      const usernameOwner = await prisma.user.findFirst({
+        where: { username: normalizedUsername, id: { not: id } },
+        select: { id: true },
+      });
+      if (usernameOwner) {
+        return res.status(409).json({ success: false, message: 'Username is already taken' });
+      }
+    }
+
     const authUser = (req as AuthRequest).user!;
     const updatedUser = await prisma.$transaction(async (tx) => {
       const updated = await tx.user.update({
         where: { id },
         data: {
           ...(name !== undefined ? { name } : {}),
+          ...(normalizedUsername !== undefined ? { username: normalizedUsername } : {}),
+          ...(phone !== undefined ? { phone: phone ? String(phone).trim() : null } : {}),
           ...(role !== undefined ? { role: String(role).toLowerCase() } : {}),
           ...(status !== undefined ? { status: String(status).toLowerCase() } : {}),
           ...(status !== undefined ? { isActive: String(status).toLowerCase() === 'active' } : {}),

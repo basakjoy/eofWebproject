@@ -50,7 +50,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
         </p>
 
         <div className="space-y-1">
-          <p className="text-sm" style={{ color: "#0D73ED" }}>
+          <p className="text-sm" style={{ color: "var(--color-primary)" }}>
             Revenue:{" "}
             <span className="font-semibold">
               ${payload[0]?.value?.toLocaleString()}
@@ -84,7 +84,7 @@ export default function RevenueChart() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-            <TrendingUp className="w-5 h-5" style={{ color: "#0D73ED" }} />
+            <TrendingUp className="w-5 h-5" style={{ color: "var(--color-primary)" }} />
           </div>
 
           <div>
@@ -111,7 +111,7 @@ export default function RevenueChart() {
       {/* Legend */}
       <div className="flex items-center gap-6 mb-6">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: "#0D73ED" }} />
+          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: "var(--color-primary)" }} />
           <span className="text-sm" style={{ color: "#64748b" }}>Revenue</span>
         </div>
 

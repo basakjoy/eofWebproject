@@ -43,7 +43,7 @@ export default function LatestArticlesWidget() {
   }, []);
 
   return (
-    <div className="bg-[#0d1929] border border-white/[0.07] rounded-2xl overflow-hidden">
+    <div className="bg-card-dark border border-white/[0.07] rounded-2xl overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
         <div className="flex items-center gap-2">

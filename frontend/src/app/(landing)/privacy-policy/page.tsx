@@ -8,12 +8,12 @@ export default function PrivacyPolicy() {
   const { t } = useLanguage();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#030305] via-[#08080C] to-[#030305] text-slate-100 font-poppins selection:bg-fiery-orange selection:text-white">
+    <div className="min-h-screen bg-gradient-to-b from-background via-[#08080C] to-background text-slate-100 font-poppins selection:bg-fiery-orange selection:text-white">
       {/* Header */}
-      <div className="relative bg-gradient-to-r from-[#0C0C10] via-[#14141E] to-[#0C0C10] pt-40 py-16 px-4 border-b border-white/10 overflow-hidden">
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#FF6B00]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="relative bg-gradient-to-r from-panel-dark via-[#14141E] to-panel-dark pt-40 py-16 px-4 border-b border-white/10 overflow-hidden">
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-4xl mx-auto relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FF6B00]/10 border border-[#FF6B00]/25 text-xs font-bold text-[#FF6B00] mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/25 text-xs font-bold text-primary mb-4">
             <ShieldCheck className="w-4 h-4" />
             <span>LEGAL &amp; PRIVACY</span>
           </div>
@@ -29,9 +29,9 @@ export default function PrivacyPolicy() {
       {/* Content */}
       <div className="max-w-4xl mx-auto px-4 py-16 space-y-12">
         {/* Section 1: Introduction */}
-        <section className="bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-4">
+        <section className="bg-panel-dark/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-4">
           <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-3">
-            <FileText className="w-6 h-6 text-[#FF6B00]" />
+            <FileText className="w-6 h-6 text-primary" />
             {t('privacyPolicy.sec1Title', '1. Introduction')}
           </h2>
           <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
@@ -49,9 +49,9 @@ export default function PrivacyPolicy() {
         </section>
 
         {/* Section 2: Information We Collect */}
-        <section className="bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-6">
+        <section className="bg-panel-dark/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-6">
           <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-3">
-            <Eye className="w-6 h-6 text-[#FF6B00]" />
+            <Eye className="w-6 h-6 text-primary" />
             {t('privacyPolicy.sec2Title', '2. Information We Collect')}
           </h2>
           
@@ -61,15 +61,15 @@ export default function PrivacyPolicy() {
             </h3>
             <ul className="space-y-2 text-sm text-zinc-300">
               <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
                 <span>{t('privacyPolicy.sec2Item1', 'Account Registration: Name, email address, phone number, and password.')}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
                 <span>{t('privacyPolicy.sec2Item2', 'Financial Information: Payment card information, investment amounts, and transaction history.')}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
                 <span>{t('privacyPolicy.sec2Item3', 'Identity Verification: Government-issued ID, proof of address, and verification documents.')}</span>
               </li>
             </ul>
@@ -81,11 +81,11 @@ export default function PrivacyPolicy() {
             </h3>
             <ul className="space-y-2 text-sm text-zinc-300">
               <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
                 <span>{t('privacyPolicy.sec2Item4', 'Device Information: Operating system, browser type, and IP address.')}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B00] mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
                 <span>{t('privacyPolicy.sec2Item5', 'Usage Data: Pages visited, interaction patterns, and performance metrics.')}</span>
               </li>
             </ul>
@@ -93,9 +93,9 @@ export default function PrivacyPolicy() {
         </section>
 
         {/* Section 3: How We Use Your Information */}
-        <section className="bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-4">
+        <section className="bg-panel-dark/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-4">
           <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-3">
-            <Globe className="w-6 h-6 text-[#FF6B00]" />
+            <Globe className="w-6 h-6 text-primary" />
             {t('privacyPolicy.sec3Title', '3. How We Use Your Information')}
           </h2>
           <p className="text-sm text-zinc-400">
@@ -123,7 +123,7 @@ export default function PrivacyPolicy() {
 
         {/* Section 4 & 5: Sharing & Data Security */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <section className="bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 space-y-3">
+          <section className="bg-panel-dark/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 space-y-3">
             <h2 className="text-lg font-black text-white flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />
               {t('privacyPolicy.sec4Title', '4. Information Sharing')}
@@ -133,7 +133,7 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section className="bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 space-y-3">
+          <section className="bg-panel-dark/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 space-y-3">
             <h2 className="text-lg font-black text-white flex items-center gap-2">
               <Lock className="w-5 h-5 text-amber-400" />
               {t('privacyPolicy.sec5Title', '5. Data Security')}
@@ -145,7 +145,7 @@ export default function PrivacyPolicy() {
         </div>
 
         {/* Section 6 & 7: User Rights & Cookies */}
-        <section className="bg-[#0C0C10]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-4">
+        <section className="bg-panel-dark/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 space-y-4">
           <h2 className="text-xl font-black text-white">
             {t('privacyPolicy.sec6Title', '6. Your Rights')}
           </h2>
@@ -164,8 +164,8 @@ export default function PrivacyPolicy() {
         </section>
 
         {/* Section 8: Contact */}
-        <section className="bg-gradient-to-br from-[#0C0C10] to-[#161622] border border-[#FF6B00]/30 rounded-3xl p-8 space-y-4 text-center">
-          <Mail className="w-8 h-8 text-[#FF6B00] mx-auto" />
+        <section className="bg-gradient-to-br from-panel-dark to-elevated-dark border border-primary/30 rounded-3xl p-8 space-y-4 text-center">
+          <Mail className="w-8 h-8 text-primary mx-auto" />
           <h2 className="text-xl font-black text-white">
             {t('privacyPolicy.sec8Title', '8. Contact Us')}
           </h2>
@@ -174,7 +174,7 @@ export default function PrivacyPolicy() {
           </p>
           <a
             href="mailto:support@empireofforex.com"
-            className="inline-block px-6 py-3 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A00] text-white font-bold text-xs shadow-lg"
+            className="inline-block px-6 py-3 rounded-full bg-gradient-to-r from-primary to-brand-sage text-white font-bold text-xs shadow-lg"
           >
             support@empireofforex.com
           </a>

@@ -8,9 +8,11 @@ export interface AdminRecord {
   id: string;
   email: string | null;
   username: string | null;
+  phone: string | null;
   name: string;
   role: string;
   status: string;
+  lastLogin: string | null;
   adminScope: AdminScope | null;
   adminScopeGrantedAt: string | null;
   permissions: string[];

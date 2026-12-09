@@ -2,6 +2,7 @@
 @import "react-day-picker/dist/style.css";
 
 @theme {
+  /* Sidebar (values come from :root below) */
   --color-sidebar: var(--sidebar-background);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -11,20 +12,54 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Brand palette: Cobalt Blue, Pure White & Smoked Obsidian Glass */
+  --color-primary: #1A73E8;
+  --color-primary-foreground: #FFFFFF;
+  --color-brand-cobalt: #1A73E8;
+  --color-brand-royal: #2563EB;
+  --color-brand-deep: #1E3A8A;
+  --color-brand-gold: #D4AF37;
+
+  --color-obsidian: #05070B;
+  --color-panel-dark: rgba(12, 16, 24, 0.72);
+  --color-card-dark: rgba(17, 23, 34, 0.65);
+  --color-elevated-dark: rgba(24, 32, 48, 0.78);
+
+  --color-background: #05070B;
+  --color-foreground: #FFFFFF;
+  --color-muted-foreground: #94A3B8;
+  --color-border: rgba(255, 255, 255, 0.09);
+
+  /* Trading semantics: P&L / market data ONLY */
+  --color-profit: #22C55E;
+  --color-loss: #F43F5E;
+  --color-warning: #FFB800;
+  --color-info: #38BDF8;
+
   --radius-sidebar: 1rem;
 }
 
-
 :root {
-  --primary: #FF6B00;
-  --primary-gradient: linear-gradient(135deg, #FF6B00 0%, #FF3D00 100%);
-  --bg-primary: #050508;
-  --bg-panel: #0C0C10;
-  --bg-card: #111116;
-  --text-primary: #FFFFFF;
-  --text-secondary: #8E8E93;
-  --border-color: rgba(255, 255, 255, 0.08);
-  --border-glow: rgba(255, 107, 0, 0.25);
+  --primary: #1A73E8;
+  --primary-solid: #1A73E8;
+  --accent-gold: #D4AF37;
+
+  /* Default Light Mode */
+  --bg-primary: #F8FAFC;
+  --bg-panel: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --border-color: rgba(15, 23, 42, 0.08);
+  --border-glass-highlight: rgba(15, 23, 42, 0.12);
+  --border-glow: rgba(26, 115, 232, 0.25);
+
+  /* Trading semantics */
+  --profit: #10B981;
+  --profit-muted: rgba(16, 185, 129, 0.12);
+  --loss: #EF4444;
+  --loss-muted: rgba(239, 68, 68, 0.12);
 
   /* Monument / Mono Typography System */
   --font-poppins: var(--font-inter), 'Inter', 'Segoe UI', sans-serif;
@@ -55,15 +90,37 @@
   --radius-button: 8px;
   --radius-large-card: 24px;
 
-  /* Sidebar */
-  --sidebar-background: #0A0A0E;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #FF6B00;
+  /* Sidebar Light Mode */
+  --sidebar-background: #FFFFFF;
+  --sidebar-foreground: #0F172A;
+  --sidebar-primary: #1A73E8;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(255, 107, 0, 0.1);
+  --sidebar-accent: rgba(26, 115, 232, 0.08);
+  --sidebar-accent-foreground: #0F172A;
+  --sidebar-border: rgba(15, 23, 42, 0.08);
+  --sidebar-ring: #1A73E8;
+}
+
+html.dark, :root.dark {
+  /* Dark Mode Variables */
+  --bg-primary: #06090F;
+  --bg-panel: #0B111C;
+  --bg-card: #101726;
+  --bg-elevated: #162033;
+  --text-primary: #FFFFFF;
+  --text-secondary: #94A3B8;
+  --border-color: rgba(255, 255, 255, 0.09);
+  --border-glass-highlight: rgba(255, 255, 255, 0.14);
+  --border-glow: rgba(26, 115, 232, 0.35);
+
+  --sidebar-background: #0B111C;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #1A73E8;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: rgba(26, 115, 232, 0.16);
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: rgba(255, 255, 255, 0.06);
-  --sidebar-ring: #FF6B00;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #1A73E8;
 }
 
 html,
@@ -73,14 +130,14 @@ body,
 }
 
 html {
-  background-color: #050508;
-  color: #FFFFFF;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
   font-family: var(--font-monument);
 }
 
 body {
-  background-color: #050508;
-  color: #FFFFFF;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
   font-family: var(--font-monument);
   font-size: var(--text-body);
   line-height: 1.5;
@@ -89,6 +146,7 @@ body {
   font-smooth: antialiased;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .font-poppins,
@@ -162,7 +220,6 @@ body.font-urdu,
   text-align: left !important;
 }
 
-
 a,
 button {
   cursor: pointer;
@@ -175,16 +232,16 @@ button {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(13, 115, 237, 0.5);
+  background: rgba(26, 115, 232, 0.35);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(13, 115, 237, 0.8);
+  background: rgba(26, 115, 232, 0.65);
 }
 
 /* Smooth animations */
@@ -237,26 +294,13 @@ button {
 }
 
 @keyframes pulse-glow {
-
   0%,
   100% {
-    box-shadow: 0 0 20px rgba(13, 115, 237, 0.5);
+    box-shadow: 0 0 22px rgba(26, 115, 232, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
   }
 
   50% {
-    box-shadow: 0 0 40px rgba(26, 86, 49, 0.5);
-  }
-}
-
-@keyframes gradient-shift {
-
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
+    box-shadow: 0 0 38px rgba(26, 115, 232, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
   }
 }
 
@@ -280,100 +324,149 @@ button {
   animation: pulse-glow 3s ease-in-out infinite;
 }
 
-/* Gradient text utility */
-.gradient-text {
-  background: linear-gradient(135deg, #0D73ED 0%, #0A5CB8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* Solid brand text utilities */
+.brand-text-accent {
+  color: #1A73E8;
 }
 
-/* Glow effect */
+.brand-text-gold {
+  color: #D4AF37;
+}
+
+/* Glassmorphic Elevation & Specular Rim Utilities */
 .glow {
-  box-shadow: 0 0 30px rgba(13, 115, 237, 0.1);
+  box-shadow: 0 0 30px rgba(26, 115, 232, 0.16);
 }
 
 .shadow-glow {
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(26, 115, 232, 0.2),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Backdrop glow effect */
+/* Solid dark base (no gradients) */
+.hero-glow {
+  background-color: #05070B;
+}
+
+.grid-texture {
+  background-color: #05070B;
+}
+
+/* Frosted Glass Panel / Navigation / Modal */
+.glass-panel {
+  background: rgba(12, 16, 24, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Backdrop Glassmorphic Surface */
 .backdrop-glow {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-  transition: all 0.3s ease-in-out;
+  background: rgba(17, 23, 34, 0.62);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.25s ease-in-out;
 }
 
 .backdrop-glow:hover {
-  background: rgba(255, 255, 255, 0.7);
-  border-color: rgba(13, 115, 237, 0.2);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  background: rgba(24, 32, 48, 0.76);
+  border-color: rgba(26, 115, 232, 0.5);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(26, 115, 232, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
 }
 
 /* Card hover effect */
 .card-hover {
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-hover:hover {
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  border-color: rgba(26, 115, 232, 0.5);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(26, 115, 232, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
   transform: translateY(-2px);
 }
 
-/* Glass Card */
+/* Glass Card (Frosted Obsidian Glass + Crisp Rim Highlight) */
 .glass-card {
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 12px;
-  transition: all 0.3s ease;
-}
-
-html.dark .glass-card {
-  background: rgba(30, 30, 30, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(17, 23, 34, 0.62);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  transition: all 0.25s ease;
 }
 
 .glass-card:hover {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(37, 99, 235, 0.3);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  background: rgba(24, 32, 48, 0.76);
+  border-color: rgba(26, 115, 232, 0.5);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(26, 115, 232, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
 }
 
-html.dark .glass-card:hover {
-  background: rgba(40, 40, 40, 0.8);
-  border-color: rgba(37, 99, 235, 0.3);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+/* VIP / Empire Gold-Trimmed Glass Card */
+.glass-card-vip {
+  background: rgba(17, 23, 34, 0.68);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(212, 175, 55, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  transition: all 0.25s ease;
 }
 
-/* Stat Card */
-.stat-card {
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 12px;
-  padding: 1.5rem;
-  transition: all 0.3s ease;
-}
-
-html.dark .stat-card {
-  background: rgba(30, 30, 30, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.stat-card:hover {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+.glass-card-vip:hover {
+  background: rgba(24, 32, 48, 0.8);
+  border-color: rgba(212, 175, 55, 0.6);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.7),
+    0 0 28px rgba(212, 175, 55, 0.15),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
   transform: translateY(-2px);
 }
 
-html.dark .stat-card:hover {
-  background: rgba(40, 40, 40, 0.8);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+/* Stat Card (Frosted Glass) */
+.stat-card {
+  background: rgba(17, 23, 34, 0.62);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.5rem;
+  transition: all 0.25s ease;
+}
+
+.stat-card:hover {
+  background: rgba(24, 32, 48, 0.76);
+  border-color: rgba(26, 115, 232, 0.5);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(26, 115, 232, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
   transform: translateY(-2px);
 }
 
@@ -403,9 +496,30 @@ html.dark .stat-card:hover {
   animation: marquee 30s linear infinite;
 }
 
+/* Neutral flash + directional flashes for live prices */
 @keyframes price-flash {
   0% {
-    background-color: rgba(37, 99, 235, 0.1);
+    background-color: rgba(26, 115, 232, 0.22);
+  }
+
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes price-flash-up {
+  0% {
+    background-color: rgba(34, 197, 94, 0.2);
+  }
+
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes price-flash-down {
+  0% {
+    background-color: rgba(244, 63, 94, 0.2);
   }
 
   100% {
@@ -417,9 +531,19 @@ html.dark .stat-card:hover {
   animation: price-flash 1s ease-out forwards;
 }
 
+.animate-price-flash-up {
+  animation: price-flash-up 1s ease-out forwards;
+}
+
+.animate-price-flash-down {
+  animation: price-flash-down 1s ease-out forwards;
+}
+
 /* Smooth transitions for all elements */
-* {
-  transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+*,
+*::before,
+*::after {
+  transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, box-shadow 0.25s ease-in-out;
 }
 
 /* ============================================
@@ -428,7 +552,6 @@ html.dark .stat-card:hover {
 
 /* Mobile-friendly touch targets */
 @media (max-width: 768px) {
-
   button,
   a[role="button"],
   input[type="submit"],
@@ -613,7 +736,7 @@ html.dark .stat-card:hover {
   }
 }
 
-/*  FIXED: Safe area for notched phones — no longer adds 12px padding to all devices */
+/* Safe area for notched phones */
 @supports (padding: max(0px)) {
   @media (max-width: 768px) {
     body {
@@ -625,7 +748,6 @@ html.dark .stat-card:hover {
 
 /* Mobile-friendly form inputs — prevents iOS zoom */
 @media (max-width: 768px) {
-
   input[type="text"],
   input[type="email"],
   input[type="password"],

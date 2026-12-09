@@ -43,7 +43,7 @@ export default function TestimonialsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {testimonials.map((testimonial) => (
-          <Card key={testimonial.id} hover className="bg-[#0C0C10] border-white/5 text-white">
+          <Card key={testimonial.id} hover className="bg-panel-dark border-white/5 text-white">
             <div className="flex items-center gap-4 mb-4">
               <img
                 src={testimonial.avatar}

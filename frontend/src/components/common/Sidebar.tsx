@@ -98,6 +98,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       subItems: [
         { id: "analytics", label: t('admin.analytics', 'Analytics'), path: "/admin/analytics" },
         { id: "signals", label: t('admin.signals', 'Signals'), path: "/admin/signals" },
+        { id: "trade-history", label: "Trade history", path: "/admin/trade-history" },
       ],
     },
     {
@@ -216,6 +217,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       '/admin/deposits': ['view_deposits', 'manage_deposits'],
       '/admin/support': ['view_support', 'manage_support'],
       '/admin/logs': ['view_activity_logs'],
+      '/admin/trade-history': ['view_trade_history', 'manage_trade_history'],
     };
     const requiredPermissions = permissionsByPath[path] || [];
     return !requiredPermissions.length ||

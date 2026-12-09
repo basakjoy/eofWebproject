@@ -341,7 +341,7 @@
   },
   "dashboard": {
     "title": "Trading Dashboard",
-    "welcome": "Welcome back",
+    "welcome": "Welcome",
     "liveSignals": "Live Signals",
     "portfolio": "Portfolio",
     "recentTransactions": "Recent Transactions",

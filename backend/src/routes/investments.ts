@@ -3,10 +3,12 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../database';
 import { randomUUID } from 'crypto';
 import { z } from 'zod';
-import { verifyToken } from '../middleware/auth';
+import { isSuperAdminUser, requireAdminCapability, verifyToken } from '../middleware/auth';
 import { requireRole } from '../middleware/auth'; // adjust import path to match your project
 import rateLimit from 'express-rate-limit';
 import { createSharedRateLimitStore } from '../middleware/rateLimiter';
+import { Permission } from '../types/roles';
+import { buildPortfolioAnalytics } from '../services/portfolioAnalytics';
 
 const router = express.Router();
 
@@ -83,6 +85,48 @@ router.get('/portfolio/overview/:userId', async (req: AuthRequest, res: Response
   }
 });
 
+router.get('/portfolio/analytics/:userId', async (req: AuthRequest, res: Response) => {
+  try {
+    const { userId } = req.params;
+
+    if (!isSelfOrAdmin(req, userId)) {
+      return res.status(403).json({ success: false, message: 'Not authorized to view this portfolio' });
+    }
+
+    const now = new Date();
+    const periodStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
+    const [startingInvestments, startingProfits, investments, profits] = await Promise.all([
+      prisma.investment.aggregate({
+        where: { userId, createdAt: { lt: periodStart } },
+        _sum: { amount: true },
+      }),
+      prisma.transaction.aggregate({
+        where: { userId, type: 'profit', status: 'completed', createdAt: { lt: periodStart } },
+        _sum: { amount: true },
+      }),
+      prisma.investment.findMany({
+        where: { userId, createdAt: { gte: periodStart } },
+        select: { amount: true, createdAt: true },
+      }),
+      prisma.transaction.findMany({
+        where: { userId, type: 'profit', status: 'completed', createdAt: { gte: periodStart } },
+        select: { amount: true, createdAt: true },
+      }),
+    ]);
+
+    const data = buildPortfolioAnalytics({
+      now,
+      startingValue: Number(startingInvestments._sum.amount ?? 0) + Number(startingProfits._sum.amount ?? 0),
+      investments: investments.map(({ amount, createdAt }) => ({ amount: Number(amount), createdAt })),
+      profits: profits.map(({ amount, createdAt }) => ({ amount: Number(amount), createdAt })),
+    });
+
+    return res.json({ success: true, data });
+  } catch (error) {
+    handleError(res, error, 'Failed to fetch portfolio analytics');
+  }
+});
+
 
 router.get('/', async (req: AuthRequest, res: Response) => {
   try {
@@ -127,6 +171,66 @@ const createInvestmentSchema = z.object({
   duration: z.coerce.number().int().positive().max(1200),
   returnRate: z.coerce.number().min(0).max(5).optional(),
 }).strict();
+
+const createManualInvestmentSchema = z.object({
+  userId: z.string().trim().min(1).max(100),
+  amount: z.coerce.number().finite().min(100).max(10_000_000),
+  plan: z.string().trim().min(1).max(100),
+  roiPercent: z.coerce.number().finite().min(0).max(100).optional(),
+}).strict();
+
+router.post('/admin', requireAdminCapability(Permission.MANAGE_INVESTMENTS), async (req: AuthRequest, res: Response) => {
+  try {
+    const parsed = createManualInvestmentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message ?? 'Invalid investment data',
+      });
+    }
+
+    const { userId, amount, plan, roiPercent } = parsed.data;
+    const isSuperAdmin = isSuperAdminUser(req.user);
+    if (roiPercent !== undefined && !isSuperAdmin) {
+      return res.status(403).json({ success: false, message: 'Only a super admin can set investment ROI' });
+    }
+
+    const investor = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true },
+    });
+    if (!investor || investor.role !== 'investor') {
+      return res.status(404).json({ success: false, message: 'Investor account not found' });
+    }
+
+    const investmentId = randomUUID();
+    const roi = Math.round(amount * ((roiPercent ?? 0) / 100) * 100) / 100;
+    const investment = await prisma.$transaction(async (tx) => {
+      const createdInvestment = await tx.investment.create({
+        data: { id: investmentId, userId, amount, plan, status: 'active', roi },
+      });
+      await tx.transaction.create({
+        data: {
+          id: randomUUID(),
+          userId,
+          type: 'investment',
+          amount,
+          description: `Investment created manually for ${plan}`,
+          status: 'completed',
+          metadata: JSON.stringify({ investmentId: createdInvestment.id, plan, roiPercent: roiPercent ?? 0 }),
+        },
+      });
+      await tx.log.create({
+        data: { userId: req.user!.userId, action: `MANUAL_INVESTMENT_CREATED: ${investmentId}`, ipAddress: req.ip },
+      });
+      return createdInvestment;
+    });
+
+    res.status(201).json({ success: true, message: 'Investment created successfully', data: investment });
+  } catch (error: any) {
+    handleError(res, error, 'Failed to create investment');
+  }
+});
 
 router.post('/', async (req: AuthRequest, res: Response) => {
   const userId = req.user.userId;
@@ -234,7 +338,7 @@ const updateInvestmentSchema = z.object({
   notes: z.string().max(500).optional(),
 }).strict();
 
-router.put('/:id', requireRole(['SUPER_ADMIN', 'SIGNAL_ADMIN']), async (req: AuthRequest, res: Response) => {
+router.put('/:id', requireRole(['SUPER_ADMIN']), async (req: AuthRequest, res: Response) => {
   try {
     const parsed = updateInvestmentSchema.safeParse(req.body);
     if (!parsed.success) {

@@ -316,7 +316,7 @@ export default function AdminSupportPage() {
       {/* Main Support Grid (Inbox + Chat Window + Client Detail) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100vh-14rem)] min-h-[600px]">
         {/* Left Column: Tickets Inbox (4 Cols) */}
-        <div className="lg:col-span-4 bg-[#0d0f1a]/80 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+        <div className="lg:col-span-4 bg-card-dark/80 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
           {/* Search & Filter Bar */}
           <div className="p-3.5 border-b border-white/5 space-y-3 bg-white/[0.01]">
             <div className="relative">
@@ -396,7 +396,7 @@ export default function AdminSupportPage() {
                         {ticket.creator?.name ? ticket.creator.name.charAt(0).toUpperCase() : 'U'}
                       </div>
                       <span
-                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0d0f1a] ${
+                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-card-dark ${
                           isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
                         }`}
                       />
@@ -443,14 +443,14 @@ export default function AdminSupportPage() {
         </div>
 
         {/* Center/Right Column: Live Chat Console (8 Cols) */}
-        <div className="lg:col-span-8 bg-[#0d0f1a]/90 backdrop-blur-2xl border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+        <div className="lg:col-span-8 bg-card-dark/90 backdrop-blur-2xl border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
           {selectedTicket ? (
             <>
               {/* Chat Header */}
               <div className="p-4 border-b border-white/10 bg-white/[0.01] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 p-[1px]">
-                    <div className="w-full h-full bg-[#0d0f1a] rounded-[11px] flex items-center justify-center font-bold text-white text-sm">
+                    <div className="w-full h-full bg-card-dark rounded-[11px] flex items-center justify-center font-bold text-white text-sm">
                       {selectedTicket.creator?.name ? selectedTicket.creator.name.charAt(0).toUpperCase() : 'U'}
                     </div>
                   </div>

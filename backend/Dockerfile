@@ -1,49 +1,36 @@
 # Multi-stage build for backend
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS dependencies
 
 WORKDIR /app
-
-# Copy package files
 COPY package*.json ./
-COPY tsconfig.json ./
-
-# Install dependencies
 RUN npm ci
 
-# Copy Prisma schema and generate client
+FROM dependencies AS builder
 COPY prisma ./prisma
 RUN npx prisma generate
-
-# Copy source code
+COPY tsconfig.json ./
 COPY src ./src
-
-# Build TypeScript
 RUN npm run build
 
-# Production stage
-FROM node:18-alpine
+FROM node:22-alpine AS runner
 
 WORKDIR /app
+ENV NODE_ENV=production
 
-# Install only production dependencies
 COPY package*.json ./
-RUN npm ci --only=production
-
+RUN npm ci --omit=dev
 COPY prisma ./prisma
-RUN npx prisma generate
-
-# Copy built application from builder
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/dist ./dist
 
-# Create data and logs directories
-RUN mkdir -p data logs
+RUN mkdir -p logs uploads
 
 # Expose port
 EXPOSE 5000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:' + (process.env.PORT || 5000) + '/health', (r) => { if (r.statusCode !== 200) process.exit(1); r.resume(); }).on('error', () => process.exit(1))"
+  CMD node -e "require('http').get('http://localhost:' + (process.env.PORT || 5000) + '/ready', (r) => { if (r.statusCode !== 200) process.exit(1); r.resume(); }).on('error', () => process.exit(1))"
 
 # Start application
 CMD ["node", "dist/server.js"]

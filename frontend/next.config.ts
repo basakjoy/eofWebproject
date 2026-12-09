@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const nextConfig: NextConfig = {
   /* config options here */
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   reactCompiler: true,
   turbopack: {
     root: path.resolve(__dirname),

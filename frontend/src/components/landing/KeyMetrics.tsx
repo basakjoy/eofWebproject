@@ -1,11 +1,24 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
-import { Star, ShieldCheck, TrendingUp, Sparkles } from 'lucide-react';
-import { motion, useInView } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  Building2,
+  CircleDollarSign,
+  Globe,
+  Layers,
+  ScanSearch,
+  Star,
+  type LucideIcon,
+} from 'lucide-react';
+import { MotionConfig, motion, useInView, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 
-interface StatItem {
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+interface Stat {
+  id: string;
+  icon: LucideIcon;
   prefix?: string;
   target: number;
   suffix: string;
@@ -13,184 +26,405 @@ interface StatItem {
   sublabel: string;
 }
 
-function StatCard({ stat, index }: { stat: StatItem; index: number }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-40px' });
+interface Rating {
+  score: number; // out of 5, copied from your live review profile
+  reviews: number; // review count shown on the same profile
+  url: string;     // public profile where visitors can verify it
+}
 
-  useEffect(() => {
-    if (!isInView) return;
-    let current = 0;
-    const steps = 35;
-    const stepTime = 1400 / steps;
-    const inc = stat.target / steps;
+interface Partner {
+  name: string;
+  tier: string;
+  symbol: string;
+  href?: string;
+}
 
-    const timer = setInterval(() => {
-      current += inc;
-      if (current >= stat.target) {
-        setCount(stat.target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, stepTime);
+// Opens Trustpilot's review form for your domain.
+const TRUSTPILOT_REVIEW_URL = 'https://www.trustpilot.com/evaluate/empireoffx.com';
 
-    return () => clearInterval(timer);
-  }, [isInView, stat.target]);
+// Copy these from your live Trustpilot profile. While null, the badge invites reviews.
+// Example shape: { score: <TrustScore>, reviews: <count>, url: '<profile link>' }
+const RATING: Rating | null = null;
+
+// Add only real partners. The strip stays hidden while empty.
+const PARTNERS: Partner[] = [];
+
+/** Digits that roll into place, like a price ticker. */
+function RollingNumber({ value, active, delay }: { value: number; active: boolean; delay: number }) {
+  const reduceMotion = useReducedMotion();
+  // The server renders the final value. After mounting, digits reset to 0 until visible.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const waiting = mounted && !active && !reduceMotion;
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 25 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, delay: index * 0.1, ease: 'easeOut' }}
-      whileHover={{ y: -6, scale: 1.02 }}
-      className="group relative p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-[#FF6B00]/40 transition-all duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.5)] overflow-hidden cursor-default"
+    <span className="inline-flex h-[1em] overflow-hidden leading-none">
+      {String(value)
+        .split('')
+        .map((char, i) => (
+          <motion.span
+            key={i}
+            className="flex flex-col"
+            initial={false}
+            animate={{ y: waiting ? '0em' : `-${10 + Number(char)}em` }}
+            transition={
+              waiting || reduceMotion ? { duration: 0 } : { duration: 1.8, delay: delay + i * 0.12, ease: EASE }
+            }
+          >
+            {Array.from({ length: 20 }, (_, n) => (
+              <span key={n} className="block h-[1em] text-center">
+                {n % 10}
+              </span>
+            ))}
+          </motion.span>
+        ))}
+    </span>
+  );
+}
+
+interface StatCellProps {
+  stat: Stat;
+  index: number;
+  visible: boolean;
+  highlighted: boolean;
+  onHover: (index: number | null) => void;
+}
+
+function StatCell({ stat, index, visible, highlighted, onHover }: StatCellProps) {
+  const Icon = stat.icon;
+  const delay = index * 0.1;
+
+  return (
+    <div
+      onPointerEnter={() => onHover(index)}
+      onPointerLeave={() => onHover(null)}
+      className="relative isolate bg-white px-4 py-8 last:col-span-2 dark:bg-[#0B111C] sm:py-10 lg:last:col-span-1"
     >
-      {/* Subtle top edge glow reflection */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF6B00]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      <div className="absolute -top-12 -right-12 w-24 h-24 bg-[#FF6B00]/10 rounded-full blur-xl group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
+      {/* One shared highlight that glides from cell to cell */}
+      {highlighted && (
+        <motion.span
+          layoutId="metric-highlight"
+          aria-hidden="true"
+          transition={{ type: 'spring', stiffness: 180, damping: 26 }}
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_75%)]"
+        >
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-[var(--accent)]" />
+        </motion.span>
+      )}
 
-      <div className="relative z-10 space-y-2 text-center">
-        <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight font-mono flex items-baseline justify-center">
-          {stat.prefix && <span className="text-[#FF8C00]">{stat.prefix}</span>}
-          <span>{count}</span>
-          <span className="text-[#FF6B00] text-2xl sm:text-3xl ml-0.5">{stat.suffix}</span>
-        </h3>
-        
-        <p className="text-xs sm:text-sm font-semibold text-zinc-200 group-hover:text-white transition-colors">
-          {stat.label}
-        </p>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={visible ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 0.7, delay, ease: EASE }}
+        className="flex flex-col items-center text-center"
+      >
+        <motion.span
+          aria-hidden="true"
+          animate={{ scale: highlighted ? 1.12 : 1, y: highlighted ? -3 : 0 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+          className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-300 ${
+            highlighted
+              ? 'bg-[var(--accent)] text-white'
+              : 'bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]'
+          }`}
+        >
+          <Icon size={20} />
+        </motion.span>
 
-        <p className="text-[11px] text-zinc-400 font-mono">
-          {stat.sublabel}
-        </p>
+        <dl className="flex flex-col items-center">
+          <dt className="order-2 mt-3">
+            <span className="block text-sm font-semibold text-slate-800 dark:text-zinc-100">{stat.label}</span>
+            <span className="mt-1 block text-xs text-slate-500 dark:text-zinc-400">{stat.sublabel}</span>
+          </dt>
+          <dd className="order-1 flex justify-center text-4xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-white xl:text-5xl">
+            <span className="sr-only">
+              {stat.prefix}
+              {stat.target}
+              {stat.suffix}
+            </span>
+            <span aria-hidden="true" dir="ltr" className="flex h-[1em] items-end">
+              {stat.prefix && (
+                <span className="mr-0.5 text-[0.65em] font-semibold leading-[1.15] text-[var(--accent)]">
+                  {stat.prefix}
+                </span>
+              )}
+              <RollingNumber value={stat.target} active={visible} delay={delay} />
+              <span className="ml-0.5 text-[0.65em] font-semibold leading-[1.15] text-[var(--accent)]">
+                {stat.suffix}
+              </span>
+            </span>
+          </dd>
+        </dl>
+
+        <motion.span
+          aria-hidden="true"
+          initial={{ scaleX: 0 }}
+          animate={visible ? { scaleX: 1 } : undefined}
+          transition={{ duration: 1.2, delay: delay + 0.5, ease: EASE }}
+          className="mt-5 h-0.5 w-12 rounded-full bg-[var(--accent)]"
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+/** The five figures in one panel. The highlight tours them while the panel is on screen. */
+function StatPanel({ stats }: { stats: Stat[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const hasAppeared = useInView(ref, { once: true, margin: '-60px' });
+  const isOnScreen = useInView(ref);
+  const reduceMotion = useReducedMotion();
+  const [autoIndex, setAutoIndex] = useState(0);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const touring = hasAppeared && isOnScreen && !reduceMotion && hovered === null;
+
+  useEffect(() => {
+    if (!touring) return;
+    const id = setInterval(() => setAutoIndex((i) => (i + 1) % stats.length), 2400);
+    return () => clearInterval(id);
+  }, [touring, stats.length]);
+
+  const activeIndex = hovered ?? (hasAppeared && !reduceMotion ? autoIndex : null);
+
+  return (
+    <div
+      ref={ref}
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.25)] dark:border-white/10 dark:bg-white/10 lg:grid-cols-5"
+    >
+      {stats.map((stat, i) => (
+        <StatCell
+          key={stat.id}
+          stat={stat}
+          index={i}
+          visible={hasAppeared}
+          highlighted={activeIndex === i}
+          onHover={(index) => {
+            setHovered(index);
+            // Resume the tour from the cell the pointer last visited.
+            if (index !== null) setAutoIndex(index);
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Shows the real Trustpilot score when set; otherwise asks visitors for a review. */
+function TrustpilotBadge({ rating, t }: { rating: Rating | null; t: (key: string, fallback: string) => string }) {
+  const score = rating ? Math.min(Math.max(rating.score, 0), 5) : 0;
+
+  return (
+    <a
+      href={rating ? rating.url : TRUSTPILOT_REVIEW_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm shadow-sm transition-colors hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] dark:border-white/10 dark:bg-[#0B111C]"
+    >
+      <span aria-hidden="true" className="flex gap-1">
+        {Array.from({ length: 5 }, (_, i) => {
+          const fill = Math.min(Math.max(score - i, 0), 1);
+          return (
+            <motion.span
+              key={i}
+              className="relative block h-4 w-4"
+              initial={{ scale: 0, rotate: -90 }}
+              whileInView={{ scale: 1, rotate: 0 }}
+              viewport={{ once: true }}
+              transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.2 + i * 0.12 }}
+            >
+              {/* Outline stars mean "no score shown"; fill comes only from real data */}
+              <Star size={16} className={rating ? 'text-slate-300 dark:text-white/20' : 'text-[#00B67A]'} />
+              <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+                <Star size={16} className="max-w-none fill-[#00B67A] text-[#00B67A]" />
+              </span>
+            </motion.span>
+          );
+        })}
+      </span>
+
+      {rating ? (
+        <>
+          <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
+            {rating.score.toFixed(1)} / 5
+          </span>
+          <span className="text-slate-600 dark:text-zinc-400">
+            {rating.reviews} {t('metrics.trustpilotReviews', 'reviews on Trustpilot')}
+          </span>
+        </>
+      ) : (
+        <span className="font-semibold text-slate-900 dark:text-white">
+          {t('metrics.trustpilotInvite', 'Review us on Trustpilot')}
+        </span>
+      )}
+      <ArrowUpRight
+        size={16}
+        aria-hidden="true"
+        className="text-slate-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      />
+    </a>
+  );
+}
+
+function PartnerChip({ partner, duplicate }: { partner: Partner; duplicate: boolean }) {
+  const className =
+    'flex shrink-0 items-center gap-3 rounded-xl border border-slate-200 bg-white/90 px-5 py-3 dark:border-white/10 dark:bg-[#0B111C]/90';
+  const content = (
+    <>
+      <span aria-hidden="true" className="text-lg text-[var(--accent)]">
+        {partner.symbol}
+      </span>
+      <span>
+        <span className="block text-sm font-semibold text-slate-800 dark:text-zinc-100">
+          {partner.name}
+        </span>
+        <span className="block text-xs text-slate-500 dark:text-zinc-400">{partner.tier}</span>
+      </span>
+    </>
+  );
+
+  return partner.href ? (
+    <a
+      href={partner.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={duplicate ? -1 : undefined}
+      className={`${className} transition-colors hover:border-[var(--accent)]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]`}
+    >
+      {content}
+    </a>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
+
+function PartnerMarquee({ partners }: { partners: Partner[] }) {
+  // Repeat short lists so one group is wide enough to fill the screen.
+  const repeats = Math.max(1, Math.ceil(8 / partners.length));
+  const group = Array.from({ length: repeats }, () => partners).flat();
+
+  return (
+    <div className="group relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_96px,black_calc(100%-96px),transparent)] motion-reduce:[mask-image:none]">
+      <div className="flex w-max animate-marquee group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none">
+        {[0, 1].map((copy) => (
+          <ul
+            key={copy}
+            aria-hidden={copy === 1 || undefined}
+            // Trailing padding equals the gap, so a -50% loop has no jump.
+            className={`flex shrink-0 gap-4 pr-4 motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0 ${
+              copy === 1 ? 'motion-reduce:hidden' : ''
+            }`}
+          >
+            {group.map((partner, i) => {
+              const repeated = i >= partners.length;
+              return (
+                <li
+                  key={`${partner.name}-${i}`}
+                  aria-hidden={repeated || undefined}
+                  className={repeated ? 'motion-reduce:hidden' : undefined}
+                >
+                  <PartnerChip partner={partner} duplicate={copy === 1 || repeated} />
+                </li>
+              );
+            })}
+          </ul>
+        ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export default function KeyMetrics() {
   const { t } = useLanguage();
 
-  const stats: StatItem[] = [
-    { 
-      target: 130, 
-      suffix: '+', 
+  // Confirm every figure against production data before publishing.
+  const stats: Stat[] = [
+    {
+      id: 'countries',
+      icon: Globe,
+      target: 130,
+      suffix: '+',
       label: t('metrics.countries', 'Countries Served'),
-      sublabel: 'Global Node Reach' 
+      sublabel: t('metrics.countriesSub', 'Global Node Reach'),
     },
-    { 
-      target: 34, 
-      suffix: 'K+', 
+    {
+      id: 'analyses',
+      icon: ScanSearch,
+      target: 34,
+      suffix: 'K+',
       label: t('metrics.analysis', 'Qualified Analyses'),
-      sublabel: 'Daily Machine Inferences' 
+      sublabel: t('metrics.analysisSub', 'Daily Machine Inferences'),
     },
-    { 
-      target: 320, 
-      suffix: '+', 
+    {
+      id: 'desks',
+      icon: Building2,
+      target: 320,
+      suffix: '+',
       label: t('metrics.traders', 'Institutional Desks'),
-      sublabel: 'Connected Traders' 
+      sublabel: t('metrics.tradersSub', 'Connected Traders'),
     },
-    { 
-      target: 17, 
-      suffix: 'K+', 
+    {
+      id: 'strategies',
+      icon: Layers,
+      target: 17,
+      suffix: 'K+',
       label: t('metrics.strategies', 'Active Strategies'),
-      sublabel: 'Algorithmic Models' 
+      sublabel: t('metrics.strategiesSub', 'Algorithmic Models'),
     },
-    { 
-      prefix: '$', 
-      target: 320, 
-      suffix: 'M+', 
+    {
+      id: 'volume',
+      icon: CircleDollarSign,
+      prefix: '$',
+      target: 320,
+      suffix: 'M+',
       label: t('metrics.performanceFee', 'Executed Volume'),
-      sublabel: 'Processed Payouts' 
+      sublabel: t('metrics.performanceFeeSub', 'Processed Payouts'),
     },
   ];
 
-  const logos = [
-    { name: 'AlphaCorp Prime', symbol: '★', tier: 'Tier-1 Liquidity' },
-    { name: 'Aurora Asset Management', symbol: '❖', tier: 'Hedge Partner' },
-    { name: 'Beta Horizon Capital', symbol: '◈', tier: 'Prime Broker' },
-    { name: 'Gamma Quant Desk', symbol: '⚡', tier: 'Execution Gateway' },
-    { name: 'Delta Liquidity Partners', symbol: '⬡', tier: 'Market Maker' },
-  ];
-
-  const logoTrack = [...logos, ...logos];
+  const reveal = {
+    initial: { opacity: 0, y: 20 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true },
+    transition: { duration: 0.7, ease: EASE },
+  };
 
   return (
-    <section className="bg-[#050508] py-20 border-t border-b border-white/[0.06] relative z-10 overflow-hidden">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-[300px] bg-gradient-to-r from-transparent via-[#FF6B00]/[0.03] to-transparent blur-3xl pointer-events-none" />
+    <MotionConfig reducedMotion="user">
+      <section
+        aria-label={t('metrics.sectionLabel', 'Platform key metrics')}
+        className="relative z-10 overflow-hidden border-y border-slate-200/80 px-4 py-16 [--accent:#1A73E8] dark:border-white/10 dark:bg-slate-950 dark:[--accent:#388BFD] sm:px-6 sm:py-24 lg:px-8"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[url('/images/key-metrics-background.jpg')] bg-cover bg-center"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-white/60 dark:bg-slate-950/60" />
 
-      <div className="max-w-site mx-auto px-4 sm:px-6 space-y-12 sm:space-y-16">
+        {/* Slow drifting light behind the panel */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 -ml-[300px] -mt-[200px] h-[400px] w-[600px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_22%,transparent),transparent)]"
+          animate={{ x: ['-45%', '45%', '-45%'] }}
+          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+        />
 
-        {/* Top Trust & Rating Row */}
-        <motion.div 
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex flex-wrap items-center justify-center gap-4 text-center"
-        >
-          <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/[0.03] border border-white/10 hover:border-[#FF6B00]/30 backdrop-blur-md shadow-[0_0_20px_rgba(0,0,0,0.6)] transition-all">
-            <span className="font-bold text-white text-xs tracking-wide">{t('metrics.excellent', 'Rated Excellent')}</span>
-            <span className="text-emerald-400 font-mono text-xs font-bold">4.9 / 5.0</span>
-            <div className="flex items-center gap-0.5 text-emerald-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={13} className="fill-emerald-400 text-emerald-400" />
-              ))}
-            </div>
-            <span className="text-zinc-500 text-[11px] border-l border-white/10 pl-2.5 flex items-center gap-1">
-              <ShieldCheck size={12} className="text-emerald-400" />
-              {t('metrics.trustpilot', 'TrustPilot Verified')}
-            </span>
-          </div>
-        </motion.div>
+        <div className="relative mx-auto max-w-site space-y-10 sm:space-y-12">
+          <motion.div {...reveal} className="flex justify-center">
+            <TrustpilotBadge rating={RATING} t={t} />
+          </motion.div>
 
-        {/* 5 Dynamic Animated Stats Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
-          {stats.map((stat, idx) => (
-            <StatCard key={idx} stat={stat} index={idx} />
-          ))}
+          <StatPanel stats={stats} />
+
+          {PARTNERS.length > 0 && (
+            <motion.div {...reveal} className="space-y-6 pt-2">
+              <h3 className="text-center text-sm font-semibold text-slate-700 dark:text-slate-300">
+                {t('metrics.partnersTitle', 'Our institutional partners')}
+              </h3>
+              <PartnerMarquee partners={PARTNERS} />
+            </motion.div>
+          )}
         </div>
-
-        {/* Partner Institutional Marquee */}
-        <div className="pt-6 sm:pt-10 space-y-6">
-          <div className="flex items-center justify-center gap-2">
-            <Sparkles size={13} className="text-[#FF6B00]" />
-            <p className="text-center text-xs text-zinc-400 font-semibold tracking-widest uppercase">
-              {t('metrics.trustedCompanies', 'Trusted by 240+ Institutional Partners Worldwide')}
-            </p>
-          </div>
-
-          <div
-            className="group relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent_0,black_96px,black_calc(100%-96px),transparent_100%)]"
-          >
-            <div className="flex items-center gap-6 w-max animate-marquee group-hover:[animation-play-state:paused]">
-              {logoTrack.map((partner, index) => (
-                <div
-                  key={index}
-                  className="px-6 py-3 shrink-0 rounded-2xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.05] hover:border-[#FF6B00]/40 transition-all duration-300 flex items-center gap-3 cursor-pointer group/partner"
-                >
-                  <span className="text-lg text-[#FF8C00] group-hover/partner:scale-125 transition-transform">
-                    {partner.symbol}
-                  </span>
-                  <div>
-                    <span className="text-xs sm:text-sm font-bold text-zinc-300 group-hover/partner:text-white transition-colors">
-                      {partner.name}
-                    </span>
-                    <span className="text-[10px] text-zinc-500 block font-mono">
-                      {partner.tier}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

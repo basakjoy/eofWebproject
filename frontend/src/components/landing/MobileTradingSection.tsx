@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 
 export default function MobileTradingSection() {
   return (
-    <section className="py-24 bg-[#020817] relative border-y border-white/5 overflow-hidden">
+    <section className="py-24 bg-background relative border-y border-white/5 overflow-hidden">
       {/* Decorative Blur Background */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-blue-600/[0.03] blur-[150px] rounded-full pointer-events-none" />
 

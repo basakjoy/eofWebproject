@@ -13,7 +13,6 @@ interface SocialProofItem {
   payoutAmount: string;
   plan: string;
   timeAgo: string;
-  avatar: string;
   flagCode: string;
 }
 
@@ -26,7 +25,6 @@ const TESTIMONIAL_POPUPS: SocialProofItem[] = [
     payoutAmount: '$300.00',
     plan: '50% Profit Share Investment',
     timeAgo: 'Just now',
-    avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
     flagCode: 'gb',
   },
   {
@@ -37,7 +35,6 @@ const TESTIMONIAL_POPUPS: SocialProofItem[] = [
     payoutAmount: '$250.00',
     plan: 'Empire of Forex Fund Management',
     timeAgo: '2 mins ago',
-    avatar: 'https://randomuser.me/api/portraits/men/72.jpg',
     flagCode: 'bd',
   },
   {
@@ -48,7 +45,6 @@ const TESTIMONIAL_POPUPS: SocialProofItem[] = [
     payoutAmount: '$480.00',
     plan: '50% Profit Share Model',
     timeAgo: '4 mins ago',
-    avatar: 'https://randomuser.me/api/portraits/men/86.jpg',
     flagCode: 'pk',
   },
   {
@@ -59,7 +55,6 @@ const TESTIMONIAL_POPUPS: SocialProofItem[] = [
     payoutAmount: '$950.00',
     plan: 'Managed Account Portfolio',
     timeAgo: '6 mins ago',
-    avatar: 'https://randomuser.me/api/portraits/men/79.jpg',
     flagCode: 'in',
   },
   {
@@ -70,7 +65,6 @@ const TESTIMONIAL_POPUPS: SocialProofItem[] = [
     payoutAmount: '$380.00',
     plan: '50% Profit Share System',
     timeAgo: '9 mins ago',
-    avatar: 'https://randomuser.me/api/portraits/men/62.jpg',
     flagCode: 'np',
   },
   {
@@ -81,7 +75,6 @@ const TESTIMONIAL_POPUPS: SocialProofItem[] = [
     payoutAmount: '$2,450.00',
     plan: 'Empire of Forex Fund Management',
     timeAgo: '12 mins ago',
-    avatar: 'https://randomuser.me/api/portraits/women/65.jpg',
     flagCode: 'ae',
   },
   {
@@ -92,7 +85,6 @@ const TESTIMONIAL_POPUPS: SocialProofItem[] = [
     payoutAmount: '$1,250.00',
     plan: '50% Profit Share Model',
     timeAgo: '15 mins ago',
-    avatar: 'https://randomuser.me/api/portraits/men/46.jpg',
     flagCode: 'es',
   },
 ];
@@ -153,83 +145,57 @@ export default function LiveSocialProofPopup() {
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            className="pointer-events-auto max-w-[340px] sm:max-w-[380px] w-full rounded-2xl sm:rounded-3xl bg-[#090910]/95 backdrop-blur-2xl border border-white/[0.12] hover:border-[#FF6B00]/40 p-4 sm:p-4.5 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_25px_rgba(255,107,0,0.12)] transition-all duration-300 relative overflow-hidden group"
+            className="pointer-events-auto max-w-[340px] sm:max-w-[380px] w-full rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0B111C] border border-slate-200/90 dark:border-white/[0.12] hover:border-[#1A73E8]/50 p-4 sm:p-4.5 shadow-[0_15px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all duration-300 relative overflow-hidden group"
           >
             {/* Top glass reflection line */}
-            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#1A73E8]/30 dark:via-white/30 to-transparent" />
             
             {/* Subtle background glow */}
-            <div className="absolute -top-10 -right-10 w-28 h-28 bg-[#FF6B00]/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute -top-10 -right-10 w-28 h-28 bg-[#1A73E8]/10 rounded-full blur-2xl pointer-events-none" />
 
-            {/* Header Row: Avatar, Flag, User Info & Close button */}
+            {/* Header Row: Flag, User Info & Close button */}
             <div className="flex items-start justify-between gap-3 mb-2.5">
               <div className="flex items-center gap-2.5">
-                {/* Avatar with Live Indicator */}
-                <div className="relative shrink-0">
-                  <img
-                    src={currentItem.avatar}
-                    alt={currentItem.name}
-                    className="w-10 h-10 rounded-full object-cover border-2 border-white/10 group-hover:border-[#FF6B00] transition-colors shadow-md"
+                <div className="w-8 h-5 overflow-hidden rounded shadow-sm border border-slate-200 dark:border-white/10 shrink-0">
+                  <img 
+                    src={`https://flagcdn.com/w80/${currentItem.flagCode}.png`} 
+                    alt={`${currentItem.location} flag`}
+                    className="w-full h-full object-cover" 
                   />
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border border-[#090910]"></span>
-                  </span>
                 </div>
-
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <h4 className="text-xs sm:text-sm font-bold text-white tracking-tight">
+                    <h5 className="text-xs font-bold text-slate-900 dark:text-white">
                       {currentItem.name}
-                    </h4>
-                    <img
-                      src={`https://flagcdn.com/w20/${currentItem.flagCode}.png`}
-                      alt={currentItem.location}
-                      className="w-4 h-2.5 rounded-[2px] object-cover"
-                    />
+                    </h5>
+                    <span className="text-[10px] text-slate-400 dark:text-zinc-500">•</span>
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 truncate max-w-[150px]">
+                      {currentItem.location}
+                    </span>
                   </div>
-                  <p className="text-[10px] text-zinc-400 font-medium truncate max-w-[170px] sm:max-w-[200px]">
-                    {currentItem.location}
-                  </p>
+                  <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    <ShieldCheck size={11} /> Verified Profit Payout
+                  </div>
                 </div>
               </div>
 
-              {/* Verified Pill & Dismiss Button */}
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-mono font-bold text-emerald-400">
-                  <ShieldCheck size={10} className="text-emerald-400" />
-                  Verified
-                </span>
-
-                <button
-                  onClick={() => setIsDismissedByUser(true)}
-                  aria-label="Dismiss notifications"
-                  className="w-5 h-5 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-500 hover:text-white transition-colors"
-                >
-                  <X size={12} />
-                </button>
-              </div>
-            </div>
-
-            {/* Main Testimonial Body */}
-            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.05] space-y-1 mb-2.5">
-              <p className="text-xs text-zinc-300 leading-snug">
-                Invested <span className="font-mono font-bold text-white bg-white/[0.06] px-1 py-0.5 rounded">{currentItem.investedAmount}</span> and received{' '}
-                <span className="font-mono font-bold text-emerald-400 bg-emerald-500/10 px-1 py-0.5 rounded inline-flex items-center gap-0.5">
-                  <TrendingUp size={11} /> +{currentItem.payoutAmount}
-                </span>{' '}
-                from profit share!
-              </p>
+              <button
+                onClick={() => setIsDismissedByUser(true)}
+                className="text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-white p-1 rounded-full transition-colors"
+                title="Dismiss"
+              >
+                <X size={13} />
+              </button>
             </div>
 
             {/* Bottom Meta Row */}
-            <div className="flex items-center justify-between text-[10px] font-mono">
-              <span className="text-[#FF8C00] font-semibold flex items-center gap-1 truncate max-w-[190px] sm:max-w-[220px]">
+            <div className="flex items-center justify-between text-[10px] font-mono pt-2">
+              <span className="text-[#1A73E8] dark:text-[#388BFD] font-semibold flex items-center gap-1 truncate max-w-[190px] sm:max-w-[220px]">
                 <Sparkles size={11} className="shrink-0" />
                 <span className="truncate">{currentItem.plan}</span>
               </span>
 
-              <span className="text-zinc-500 flex items-center gap-1 shrink-0">
+              <span className="text-slate-400 dark:text-zinc-500 flex items-center gap-1 shrink-0">
                 <Clock size={10} />
                 {currentItem.timeAgo}
               </span>

@@ -2,6 +2,13 @@ import { User, UserRole } from '@/types';
 
 export type AuthUserInput = User | Record<string, unknown>;
 
+export function getLoginPath(pathname: string): string {
+  const pathSegments = pathname.split('/').filter(Boolean);
+  if (pathSegments.includes('super-admin')) return '/super-admin/login';
+  if (pathSegments.includes('admin')) return '/admin/login';
+  return '/login';
+}
+
 export function isSuperAdminUser(user: Pick<User, 'role' | 'adminScope'> | null | undefined): boolean {
   return Boolean(user && (
     user.role === 'super_admin' ||

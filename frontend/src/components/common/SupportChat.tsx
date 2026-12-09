@@ -103,19 +103,19 @@ export default function SupportChat({ isOpen, onClose }: SupportChatProps) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.95 }}
           transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-          className="fixed bottom-20 right-4 sm:right-6 w-[24rem] max-w-[calc(100vw-2rem)] h-[34rem] bg-[#0c0e17]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl shadow-black/80 flex flex-col z-50 overflow-hidden"
+          className="fixed bottom-20 right-4 sm:right-6 w-[24rem] max-w-[calc(100vw-2rem)] h-[34rem] bg-panel-dark/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl shadow-black/80 flex flex-col z-50 overflow-hidden"
         >
           {/* Header */}
-          <div className="relative bg-gradient-to-r from-[#181a29] via-[#141726] to-[#0c0e17] border-b border-white/10 p-4 flex items-center justify-between">
+          <div className="relative bg-gradient-to-r from-[#181a29] via-[#141726] to-panel-dark border-b border-white/10 p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 p-[1px] flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                  <div className="w-full h-full bg-[#0d0f1a] rounded-[11px] flex items-center justify-center">
+                  <div className="w-full h-full bg-card-dark rounded-[11px] flex items-center justify-center">
                     <Headphones className="w-5 h-5 text-indigo-400" />
                   </div>
                 </div>
                 <span
-                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#0c0e17] ${
+                  className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-panel-dark ${
                     isConnected
                       ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50'
                       : isConnecting
@@ -298,7 +298,7 @@ export default function SupportChat({ isOpen, onClose }: SupportChatProps) {
           )}
 
           {/* Input Area */}
-          <div className="p-3 bg-[#0d0f1a] border-t border-white/10">
+          <div className="p-3 bg-card-dark border-t border-white/10">
             <form onSubmit={(e) => handleSendMessage(e)} className="flex items-center gap-2">
               <input
                 type="text"

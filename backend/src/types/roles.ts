@@ -53,6 +53,10 @@ export enum Permission {
   VIEW_REPORTS = 'view_reports',
   VIEW_ACTIVITY_LOGS = 'view_activity_logs',
 
+  // trade history
+  VIEW_TRADE_HISTORY = 'view_trade_history',
+  MANAGE_TRADE_HISTORY = 'manage_trade_history',
+
   // system
   VIEW_LOGS = 'view_logs',
   MANAGE_SETTINGS = 'manage_settings'
@@ -96,6 +100,8 @@ export const rolePermissions: Record<string, Permission[]> = {
     Permission.VIEW_ANALYTICS,
     Permission.VIEW_REPORTS,
     Permission.VIEW_ACTIVITY_LOGS,
+    Permission.VIEW_TRADE_HISTORY,
+    Permission.MANAGE_TRADE_HISTORY,
     Permission.VIEW_LOGS,
     Permission.MANAGE_SETTINGS
   ],
@@ -130,7 +136,9 @@ export const rolePermissions: Record<string, Permission[]> = {
     Permission.VIEW_KYC,
     Permission.VIEW_ANALYTICS,
     Permission.VIEW_REPORTS,
-    Permission.VIEW_ACTIVITY_LOGS
+    Permission.VIEW_ACTIVITY_LOGS,
+    Permission.VIEW_TRADE_HISTORY,
+    Permission.MANAGE_TRADE_HISTORY
   ],
   'signal_admin': [
     Permission.CREATE_SIGNAL,

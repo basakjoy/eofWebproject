@@ -12,6 +12,7 @@ export const authApi = {
   // Register new user
   register: async (data: {
     name: string;
+    username: string;
     email: string;
     password: string;
     phone?: string;

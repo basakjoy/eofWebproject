@@ -6,24 +6,21 @@ import { useState, useEffect } from 'react';
 import { LogoIcon } from './LogoIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store/authStore';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { getLocalizedPath, useLanguage } from '@/context/LanguageContext';
 import { getDashboardPath } from '@/lib/authUtils';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
   const { isAuthenticated, user, logout } = useAuthStore();
-  const router = useRouter();
   const pathname = usePathname();
   const { locale, t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
-      // Find the first section on the page to match BottomNavbar's exact trigger point
       const firstSection =
         document.querySelector('main > section:first-of-type') ||
         document.querySelector('section') ||
@@ -35,9 +32,7 @@ export default function Navbar() {
 
       const isPast = window.scrollY > threshold;
       setIsVisible(!isPast);
-      setScrolled(window.scrollY > 20);
 
-      // Close open dropdowns/drawers when navbar transitions out
       if (isPast) {
         setIsOpen(false);
         setProfileOpen(false);
@@ -45,7 +40,7 @@ export default function Navbar() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll(); // Initial check
+    handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, [pathname]);
@@ -66,7 +61,6 @@ export default function Navbar() {
     await logout();
   };
 
-
   return (
     <AnimatePresence>
       {isVisible && (
@@ -78,13 +72,16 @@ export default function Navbar() {
           className="fixed top-6 left-0 w-full z-[100] px-4 pointer-events-auto"
         >
           <div className="max-w-fit mx-auto">
-            <div className="flex items-center gap-6 sm:gap-8 px-5 py-2.5 rounded-full bg-[#16161c]/80 backdrop-blur-2xl border border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.6)] transition-all">
+            <div className="flex items-center gap-6 sm:gap-8 px-5 py-2.5 rounded-full bg-white/90 dark:bg-[#0B111C]/90 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 shadow-lg dark:shadow-[0_10px_35px_rgba(0,0,0,0.6)] transition-all">
 
           {/* Logo / Brand Icon */}
-          <Link href={getLocalizedPath('/home', locale)} className="flex items-center gap-2 group">
-            <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center border border-white/10 group-hover:border-[#FF6B00]/40 transition-all">
-              <LogoIcon size={18} />
+          <Link href={getLocalizedPath('/home', locale)} className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center border border-slate-200 dark:border-white/10 group-hover:border-primary/40 transition-all">
+              <LogoIcon size={20} />
             </div>
+            <span className="text-xs font-bold tracking-tight text-slate-900 dark:text-white uppercase hidden sm:inline-block">
+              Empire<span className="text-primary font-black">.</span>
+            </span>
           </Link>
 
           {/* Desktop Menu Links */}
@@ -93,7 +90,7 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
-                className="text-xs font-medium text-gray-300 hover:text-white transition-colors"
+                className="text-xs font-semibold text-slate-600 dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors"
               >
                 {link.name}
               </Link>
@@ -101,36 +98,37 @@ export default function Navbar() {
           </div>
 
           {/* Right Actions */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5">
             <LanguageSwitcher />
+
             {isAuthenticated && user ? (
               <div className="relative">
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-black font-semibold text-xs transition-colors hover:bg-gray-200"
+                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs transition-colors hover:opacity-90"
                 >
-                  <User size={13} className="text-black" />
+                  <User size={13} />
                   <span className="truncate max-w-[100px]">{user.name}</span>
                 </button>
 
                 {/* Profile Dropdown */}
                 {profileOpen && (
-                  <div className="absolute top-full right-0 mt-3 w-48 bg-[#111116] border border-white/10 rounded-2xl shadow-2xl backdrop-blur-2xl z-50 p-1">
-                    <div className="p-3 border-b border-white/10">
-                      <p className="text-xs font-bold text-white">{user.name}</p>
-                      <p className="text-[10px] text-gray-400">{user.username || user.email || ''}</p>
+                  <div className="absolute top-full right-0 mt-3 w-48 bg-white dark:bg-[#101726] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl backdrop-blur-2xl z-50 p-1">
+                    <div className="p-3 border-b border-slate-100 dark:border-white/10">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">{user.name}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-gray-400">{user.username || user.email || ''}</p>
                     </div>
                     <Link
                       href={getDashboardPath(user)}
-                      className="flex items-center gap-2 px-3 py-2 text-xs text-white hover:bg-white/5 rounded-xl transition-colors"
+                      className="flex items-center gap-2 px-3 py-2 text-xs text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-colors font-medium"
                       onClick={() => setProfileOpen(false)}
                     >
-                      <User size={13} />
+                      <User size={13} className="text-primary" />
                       {t('nav.dashboard', 'Dashboard')}
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-500 dark:text-red-400 hover:bg-rose-500/10 rounded-xl transition-colors font-medium"
                     >
                       <LogOut size={13} />
                       {t('nav.logout', 'Logout')}
@@ -142,13 +140,13 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="px-3.5 py-1.5 text-gray-300 hover:text-white text-xs font-medium transition-colors"
+                  className="px-3 py-1.5 text-slate-600 dark:text-gray-300 hover:text-primary dark:hover:text-white text-xs font-semibold transition-colors"
                 >
                   {t('nav.login', 'Log In')}
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-1.5 bg-gradient-to-r from-[#FF6B00] to-[#FF8A00] hover:brightness-110 text-white text-xs font-semibold rounded-full transition-all shadow-[0_0_15px_rgba(255,107,0,0.35)] active:scale-95"
+                  className="px-4 py-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-full transition-all shadow-sm active:scale-95"
                 >
                   {t('nav.register', 'Sign Up')}
                 </Link>
@@ -158,7 +156,7 @@ export default function Navbar() {
 
           {/* Mobile Trigger */}
           <button
-            className="md:hidden text-white p-1"
+            className="md:hidden text-slate-800 dark:text-white p-1"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle navigation menu"
           >
@@ -175,28 +173,29 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mt-3 max-w-sm mx-auto bg-[#16161c]/95 backdrop-blur-2xl border border-white/10 rounded-3xl p-5 md:hidden shadow-2xl"
+            className="mt-3 max-w-sm mx-auto bg-white/95 dark:bg-[#0B111C]/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 rounded-3xl p-5 md:hidden shadow-2xl"
           >
             <div className="space-y-3">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="block text-sm font-medium text-gray-300 hover:text-white py-1.5 border-b border-white/5"
+                  className="block text-sm font-semibold text-slate-700 dark:text-gray-300 hover:text-primary dark:hover:text-white py-1.5 border-b border-slate-100 dark:border-white/5"
                   onClick={() => setIsOpen(false)}
                 >
                   {link.name}
                 </Link>
               ))}
-              <div className="flex justify-end border-b border-white/5 pb-3">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+                <span className="text-xs text-slate-500 dark:text-gray-400 font-medium">{t('nav.themeOrLang', 'Preferences')}</span>
                 <LanguageSwitcher />
               </div>
-              <div className="pt-3 border-t border-white/10">
+              <div className="pt-3 border-t border-slate-100 dark:border-white/10">
                 {isAuthenticated && user ? (
                   <div className="space-y-2">
                     <Link
                       href={getDashboardPath(user)}
-                      className="w-full flex items-center justify-center gap-2 p-2.5 rounded-full bg-white text-black text-xs font-semibold"
+                      className="w-full flex items-center justify-center gap-2 p-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold"
                       onClick={() => setIsOpen(false)}
                     >
                       <User size={13} />
@@ -204,7 +203,7 @@ export default function Navbar() {
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center justify-center gap-2 p-2.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold"
+                      className="w-full flex items-center justify-center gap-2 p-2.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-500 dark:text-red-400 text-xs font-semibold"
                     >
                       <LogOut size={13} />
                       {t('nav.logout', 'Logout')}
@@ -214,14 +213,14 @@ export default function Navbar() {
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       href="/login"
-                      className="w-full flex items-center justify-center p-2.5 rounded-full bg-white/10 text-white text-xs font-semibold hover:bg-white/15 transition-colors"
+                      className="w-full flex items-center justify-center p-2.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-white text-xs font-semibold hover:bg-slate-200 dark:hover:bg-white/15 transition-colors"
                       onClick={() => setIsOpen(false)}
                     >
                       {t('nav.login', 'Log In')}
                     </Link>
                     <Link
                       href="/register"
-                      className="w-full flex items-center justify-center p-2.5 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A00] text-white text-xs font-semibold shadow-lg transition-all"
+                      className="w-full flex items-center justify-center p-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm transition-all"
                       onClick={() => setIsOpen(false)}
                     >
                       {t('nav.register', 'Sign Up')}

@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowUpRight, Play, Activity, Sparkles, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
-import { motion, useScroll, useTransform, useSpring, useMotionValue, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { getLocalizedPath, useLanguage } from '@/context/LanguageContext';
 
-const INTRO_BG_IMAGE = '/images/intro-background.jpg';
+const INTRO_BG_IMAGE = '/images/intro-blue-wave.jpg';
 
 const CHART_DATA = {
   '1H': {
@@ -150,7 +150,6 @@ const INITIAL_ASSETS: AssetItem[] = [
 
 export default function IntroSection() {
   const { locale, t } = useLanguage();
-  const sectionRef = useRef<HTMLElement>(null);
 
   // Live increasing balance & portfolio ticker state to drive client engagement
   const [balance, setBalance] = useState(893475.20);
@@ -212,116 +211,51 @@ export default function IntroSection() {
   const decPart = (balance % 1).toFixed(2).slice(1);
   const btcValue = (balance / 68450).toFixed(6);
 
-  // 1. Scroll-driven parallax progress across the hero section
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-
-  // Ambient glows move at contrasting rates for layered atmospheric depth
-  const glow1ScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '35%']);
-  const glow2ScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '-25%']);
-
-  // Foreground content scroll offset & subtle fade
-  const contentScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '10%']);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
-
-  // 2. Interactive mouse parallax for desktop cursor depth
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springConfig = { damping: 25, stiffness: 120 };
-  const smoothMouseX = useSpring(mouseX, springConfig);
-  const smoothMouseY = useSpring(mouseY, springConfig);
-
-  // Ambient glows drift smoothly
-  const glowMouseX = useTransform(smoothMouseX, [-0.5, 0.5], ['-25px', '25px']);
-  const glowMouseY = useTransform(smoothMouseY, [-0.5, 0.5], ['-25px', '25px']);
-
-  // 3D perspective tilt for the showcase card
-  const cardRotateX = useTransform(smoothMouseY, [-0.5, 0.5], [6, -6]);
-  const cardRotateY = useTransform(smoothMouseX, [-0.5, 0.5], [-6, 6]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(x);
-    mouseY.set(y);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
   return (
     <section 
-      ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       className="relative min-h-[720px] lg:min-h-screen flex items-center pt-28 sm:pt-32 pb-20 sm:pb-24 overflow-hidden "
     >
 
-      {/* ── Intro Section Background Image & Parallax FX ── */}
+      {/* Intro section background image */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={INTRO_BG_IMAGE}
-            alt=""
+            alt="Empire of Forex 3D Trading Desk"
             aria-hidden="true"
             className="w-full h-full object-cover object-center"
           />
         </div>
 
-        {/* Subtle atmospheric glows to complement the cosmic background image */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(167,139,250,0.24),_transparent_45%),radial-gradient(circle_at_bottom_left,_rgba(139,92,246,0.12),_transparent_30%)]" />
-
-        <motion.div
-          style={{
-            y: glow1ScrollY,
-            x: glowMouseX,
-          }}
-          className="absolute -top-32 right-[-15%] w-[800px] h-[800px] bg-gradient-to-br from-[#C4B5FD]/20 via-[#8B5CF6]/10 to-transparent rounded-full blur-[120px] mix-blend-screen will-change-transform"
-        />
+       
         
-        <motion.div
-          style={{
-            y: glow2ScrollY,
-            x: glowMouseY,
-          }}
-          className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-[#A78BFA]/10 rounded-full blur-[150px] mix-blend-screen will-change-transform"
-        />
+        
+        
       </div>
 
-      <motion.div 
-        style={{
-          y: contentScrollY,
-          opacity: contentOpacity,
-        }}
+      <div
         className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10 w-full"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
-          {/* Left Column: Headline & CTA (7 cols) */}
+          {/* Left Column: Headline, Trust Badges & CTAs (7 cols) */}
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="lg:col-span-7 space-y-7 sm:space-y-10 min-w-0"
+            className="lg:col-span-7 space-y-6 sm:space-y-8 min-w-0"
           >
-            <div className="space-y-6">
+            <div className="space-y-5">
               {/* Top Pill Badge */}
               <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-[40.798px] bg-white/[0.03] border border-white/[0.08] backdrop-blur-md shadow-[0_0_15px_rgba(255,107,0,0.15)]"
+                className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-[40.798px] bg-slate-900/80 dark:bg-black/60 border border-[#1A73E8]/30 backdrop-blur-md shadow-[0_0_20px_rgba(26,115,232,0.25)]"
               >
-                <Activity className="w-4 h-4 text-[#FF6B00] animate-pulse" />
+                
                 <span
-                  className="text-[10px] uppercase tracking-[0.16em] text-zinc-300"
+                  className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-white font-medium"
                   style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
                 >
                   {t('hero.badge', 'Institutional Trading Signals & Market Intelligence')}
@@ -330,27 +264,29 @@ export default function IntroSection() {
 
               {/* Main Headline */}
               <h1
-                className="text-[3.25rem] sm:text-[4.5rem] lg:text-[6rem] font-normal text-white leading-[1] tracking-[-0.03em]"
+                className="text-[3rem] sm:text-[4.25rem] lg:text-[5.5rem] font-normal text-white leading-[1.02] tracking-[-0.03em] drop-shadow-md"
                 style={{ fontFamily: 'Inter, Satoshi, "General Sans", sans-serif', fontWeight: 400 }}
               >
                 {t('hero.title', 'Conquering Your')} <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8C00] to-[#FFb800] inline-block">
+                <span className="text-[#388BFD] dark:text-[#388BFD] inline-block py-1">
                   {t('hero.titleHighlight', 'Trading Goals')}
                 </span>
               </h1>
             </div>
 
-            <p className="text-base sm:text-lg max-w-lg leading-relaxed font-light text-zinc-100" style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}>
+            <p className="text-base sm:text-lg max-w-lg leading-relaxed font-normal text-slate-200 drop-shadow-sm" style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}>
               {t(
                 'hero.description',
                 "Customize your business journey effortlessly with Empire of Forex's dashboard, backed by a suite of powerful analytical tools at your fingertips."
               )}
             </p>
 
+            
+
             <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-3 sm:gap-4 pt-2 sm:pt-4">
               <Link
                 href="/register"
-                className="group relative inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 bg-white hover:bg-zinc-100 text-black font-medium text-sm rounded-[40.798px] transition-all duration-300 hover:translate-y-[-1px] active:translate-y-[0] shadow-[0_0_20px_rgba(255,255,255,0.15)] overflow-hidden"
+                className="group relative inline-flex items-center justify-center gap-2 px-7 sm:px-9 py-3.5 sm:py-4 bg-[#1A73E8] hover:bg-[#1557B0] text-white font-medium text-sm rounded-[40.798px] transition-all duration-300 hover:translate-y-[-1px] active:translate-y-[0] shadow-[0_6px_25px_rgba(26,115,232,0.45)] overflow-hidden"
                 style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}
               >
                 <span className="relative z-10">{t('hero.getStarted', 'Get Started Free')}</span>
@@ -359,10 +295,10 @@ export default function IntroSection() {
               
               <Link
                 href={getLocalizedPath('/trading-signals', locale)}
-                className="group inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.05] hover:border-[#FF6B00]/30 text-white font-medium text-sm rounded-[40.798px] transition-all duration-300 backdrop-blur-sm"
+                className="group inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 bg-slate-900/60 hover:bg-slate-900/80 border border-white/15 hover:border-[#1A73E8]/60 text-white font-medium text-sm rounded-[40.798px] transition-all duration-300 backdrop-blur-md shadow-md"
                 style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}
               >
-                <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#FF6B00] to-[#FFb800] flex items-center justify-center shadow-[0_0_10px_rgba(255,107,0,0.4)]">
+                <div className="w-6 h-6 rounded-full bg-[#1A73E8] flex items-center justify-center shadow-[0_0_12px_rgba(26,115,232,0.6)]">
                   <Play size={10} className="fill-white translate-x-[1px]" />
                 </div>
                 <span>{t('hero.exploreSignals', 'Explore Signals')}</span>
@@ -370,79 +306,64 @@ export default function IntroSection() {
             </div>
           </motion.div>
 
-          {/* Right Column: Reference Glassmorphic Token Card (5 cols) */}
+          
           <motion.div 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
             className="lg:col-span-5 relative z-20 min-w-0 w-full max-w-xl mx-auto lg:max-w-none"
           >
-            {/* Continuous floating animation wrapper with 3D tilt */}
-            <motion.div
-              style={{
-                rotateX: cardRotateX,
-                rotateY: cardRotateY,
-                transformPerspective: 1000,
-              }}
-              animate={{ y: [-8, 8, -8] }}
-              transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-              className="relative"
-            >
-              {/* Glassmorphic Card */}
-              <div className="relative rounded-[2rem] bg-[#0A0A0F]/60 backdrop-blur-1 border border-white/[0.08] shadow-[0_30px_80px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.1)] p-4 sm:p-6 lg:p-8 overflow-hidden group">
+           
+            <div className="relative">
+              
+              <div className="relative rounded-[2rem] bg-white/70 dark:bg-[#0B111C]/65 backdrop-blur-md border border-slate-200/60 dark:border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.25)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.1)] p-4 sm:p-6 lg:p-7 overflow-hidden group">
                 
                 {/* Subtle top-light gradient for glass edge reflection */}
-                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/[0.02] to-transparent pointer-events-none" />
+                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#1A73E8]/40 dark:via-white/30 to-transparent" />
+                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-[#1A73E8]/[0.02] to-transparent pointer-events-none" />
 
                 <div className="relative z-10 space-y-7">
                   {/* Card Top Row */}
-                  <div className="flex items-center justify-between">
+                  {/* <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="relative w-10 h-10 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-                        <span className="text-sm">◎</span>
-                        <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                        </span>
-                      </div>
+
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-medium text-white" style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}>Multi-Asset</h4>
+                          <h4 className="text-sm font-medium text-slate-900 dark:text-white" style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}>Multi-Asset</h4>
                           <span
-                            className="px-1.5 py-0.5 rounded-[8px] text-[9px] font-medium uppercase tracking-[0.16em] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1"
+                            className="px-1.5 py-0.5 rounded-[8px] text-[9px] font-medium uppercase tracking-[0.16em] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1"
                             style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             Live
                           </span>
                         </div>
-                        <p className="text-[11px] text-zinc-400" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: '0.06em' }}>Institutional Yield Desk</p>
+                        <p className="text-[11px] text-slate-500 dark:text-zinc-400" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: '0.06em' }}>Institutional Yield Desk</p>
                       </div>
                     </div>
 
                     <Link
                       href="/register"
-                      className="group/btn relative px-4 py-1.5 rounded-[40.798px] bg-gradient-to-r from-[#FF6B00] to-[#FFb800] text-black text-[10px] font-medium uppercase tracking-[0.06em] shadow-[0_0_15px_rgba(255,107,0,0.3)] hover:scale-105 active:scale-95 transition-all overflow-hidden flex items-center gap-1"
+                      className="group/btn relative px-4 py-1.5 rounded-[40.798px] bg-[#1A73E8] hover:bg-[#1557B0] text-white text-[10px] font-medium uppercase tracking-[0.06em] shadow-[0_2px_10px_rgba(26,115,232,0.3)] hover:scale-105 active:scale-95 transition-all overflow-hidden flex items-center gap-1"
                       style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
                     >
                       <span className="relative z-10">Trade</span>
                       <ArrowUpRight size={13} className="relative z-10 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                     </Link>
-                  </div>
+                  </div> */}
 
-                  {/* Main Balance Readout with Live Increasing Ticker */}
-                  <div className="space-y-2 pt-2">
+                 
+                  {/* <div className="space-y-2 pt-2">
                     <div className="flex items-center justify-between">
                       <p
                         className="text-[10px] text-zinc-400 font-medium uppercase tracking-[0.16em] flex items-center gap-1.5"
                         style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
                       >
-                        <Activity size={13} className="text-[#FF6B00] animate-pulse" />
+
                         Total Balance
                       </p>
 
-                      {/* Floating Micro-Gain Pill */}
+                     
                       <div className="h-5 flex items-center">
                         <AnimatePresence mode="wait">
                           {recentGain && (
@@ -454,7 +375,7 @@ export default function IntroSection() {
                               transition={{ duration: 0.3 }}
                               className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-bold shadow-[0_0_10px_rgba(16,185,129,0.25)] flex items-center gap-1"
                             >
-                              <Sparkles size={10} className="animate-spin text-emerald-300" />
+
                               +${recentGain.toFixed(2)}
                             </motion.span>
                           )}
@@ -465,14 +386,14 @@ export default function IntroSection() {
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h2 
                         className={`text-[2rem] sm:text-[2.5rem] font-normal min-w-0 transition-all duration-300 ${
-                          isTick ? 'text-emerald-300 scale-[1.01] drop-shadow-[0_0_15px_rgba(52,211,153,0.4)]' : 'text-white'
+                          isTick ? 'text-emerald-500 dark:text-emerald-300 scale-[1.01]' : 'text-slate-900 dark:text-white'
                         }`}
                         style={{ fontFamily: 'Inter, Satoshi, "General Sans", sans-serif', letterSpacing: '-0.03em', lineHeight: 1 }}
                       >
-                        ${intPart}<span className="text-zinc-500">{decPart}</span>
+                        ${intPart}<span className="text-slate-400 dark:text-zinc-500">{decPart}</span>
                       </h2>
                       <span
-                        className="px-2.5 py-1 rounded-[8px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-medium uppercase tracking-[0.12em] flex items-center gap-1 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
+                        className="px-2.5 py-1 rounded-[8px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-medium uppercase tracking-[0.12em] flex items-center gap-1 shadow-sm"
                         style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
                       >
                         <ArrowUpRight size={12} className="animate-bounce" />
@@ -481,37 +402,37 @@ export default function IntroSection() {
                     </div>
 
                     <div className="flex items-center justify-between text-xs pt-0.5" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
-                      <p className="text-zinc-400">≈ {btcValue} BTC</p>
-                      <p className="text-[11px] text-emerald-400/90 font-medium">
+                      <p className="text-slate-500 dark:text-zinc-400">≈ {btcValue} BTC</p>
+                      <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
                         Today: +${todayProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </p>
                     </div>
-                  </div>
+                  </div> */}
 
-                  {/* Interactive Growing Uptrend Area Chart */}
-                  <div className="pt-1 pb-1 space-y-2.5">
+                 
+                  {/* <div className="pt-1 pb-1 space-y-2.5">
                     <div className="flex items-center justify-between text-[11px]">
-                      <div className="flex items-center gap-1.5 font-medium text-zinc-300" style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}>
-                        <TrendingUp size={13} className="text-emerald-400" />
+                      <div className="flex items-center gap-1.5 font-medium text-slate-700 dark:text-zinc-300" style={{ fontFamily: 'Inter, Satoshi, sans-serif', letterSpacing: '-0.01em' }}>
+
                         <span>Growth Trajectory</span>
                         <span
-                          className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-[8px] border border-emerald-500/20"
+                          className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-[8px] border border-emerald-500/20"
                           style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: '0.06em' }}
                         >
                           {CHART_DATA[timeframe].pct}
                         </span>
                       </div>
 
-                      {/* Interactive Timeframe Pill Filter */}
-                      <div className="flex items-center gap-1 p-0.5 rounded-[8px] bg-white/[0.04] border border-white/[0.06]">
+                  
+                      <div className="flex items-center gap-1 p-0.5 rounded-[8px] bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06]">
                         {(['1H', '24H', '7D', '1M'] as const).map((tf) => (
                           <button
                             key={tf}
                             onClick={() => setTimeframe(tf)}
                             className={`px-2 py-0.5 rounded-[8px] text-[10px] font-medium transition-all ${
                               timeframe === tf
-                                ? 'bg-emerald-500 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]'
-                                : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                                ? 'bg-[#1A73E8] text-white shadow-sm'
+                                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.05]'
                             }`}
                             style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: '0.08em' }}
                           >
@@ -521,11 +442,11 @@ export default function IntroSection() {
                       </div>
                     </div>
 
-                    {/* SVG Upward Growing Area Chart */}
-                    <div className="relative w-full h-20 sm:h-24 rounded-xl bg-gradient-to-b from-emerald-500/[0.04] via-transparent to-transparent border border-emerald-500/10 p-1.5 overflow-hidden group/chart">
+                 
+                    <div className="relative w-full h-20 sm:h-24 rounded-xl bg-slate-50 dark:bg-[#080D17] border border-slate-200/80 dark:border-white/[0.08] p-1.5 overflow-hidden group/chart">
                       {/* Grid background lines */}
-                      <div className="absolute inset-x-0 top-1/3 border-b border-white/[0.04] border-dashed pointer-events-none" />
-                      <div className="absolute inset-x-0 top-2/3 border-b border-white/[0.04] border-dashed pointer-events-none" />
+                      {/* <div className="absolute inset-x-0 top-1/3 border-b border-slate-200/60 dark:border-white/[0.04] border-dashed pointer-events-none" />
+                      <div className="absolute inset-x-0 top-2/3 border-b border-slate-200/60 dark:border-white/[0.04] border-dashed pointer-events-none" />
 
                       <svg
                         viewBox="0 0 400 90"
@@ -534,21 +455,15 @@ export default function IntroSection() {
                       >
                         <defs>
                           <linearGradient id="chartAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#10B981" stopOpacity="0.4" />
-                            <stop offset="60%" stopColor="#10B981" stopOpacity="0.1" />
-                            <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
-                          </linearGradient>
-                          <linearGradient id="chartLineGradient" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#FF6B00" />
-                            <stop offset="45%" stopColor="#FFb800" />
-                            <stop offset="100%" stopColor="#34D399" />
+                            <stop offset="0%" stopColor="#1A73E8" stopOpacity="0.25" />
+                            <stop offset="100%" stopColor="#1A73E8" stopOpacity="0" />
                           </linearGradient>
                           <filter id="chartGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
-                            <feDropShadow dx="0" dy="0" stdDeviation="2.5" floodColor="#10B981" floodOpacity="0.7"/>
+                            <feDropShadow dx="0" dy="0" stdDeviation="2" floodColor="#1A73E8" floodOpacity="0.4"/>
                           </filter>
                         </defs>
 
-                        {/* Area gradient fill under the line */}
+                       
                         <motion.path
                           key={`area-${timeframe}`}
                           initial={{ opacity: 0 }}
@@ -558,7 +473,7 @@ export default function IntroSection() {
                           fill="url(#chartAreaGradient)"
                         />
 
-                        {/* Animated Growing Uptrend Stroke Line */}
+                       
                         <motion.path
                           key={`line-${timeframe}`}
                           initial={{ pathLength: 0 }}
@@ -566,30 +481,30 @@ export default function IntroSection() {
                           transition={{ duration: 1.2, ease: "easeOut" }}
                           d={CHART_DATA[timeframe].line}
                           fill="none"
-                          stroke="url(#chartLineGradient)"
+                          stroke="#1A73E8"
                           strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           filter="url(#chartGlowFilter)"
                         />
 
-                        {/* Live Peak Pulsing Beacon at the tip */}
+                      
                         <g transform={`translate(${CHART_DATA[timeframe].peakX}, ${CHART_DATA[timeframe].peakY})`}>
-                          <circle r="9" fill="none" stroke="#34D399" strokeWidth="1.5" className="animate-ping opacity-75" />
-                          <circle r="5" fill="#10B981" opacity="0.4" />
-                          <circle r="3.5" fill="#34D399" stroke="#ffffff" strokeWidth="1.5" />
+                          <circle r="9" fill="none" stroke="#1A73E8" strokeWidth="1.5" className="animate-ping opacity-75" />
+                          <circle r="5" fill="#1A73E8" opacity="0.3" />
+                          <circle r="3.5" fill="#1A73E8" stroke="#ffffff" strokeWidth="1.5" />
                         </g>
                       </svg>
 
-                      {/* Floating Peak Callout */}
-                      <div className="absolute top-2 right-3 pointer-events-none flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-md border border-emerald-500/30 text-[9px] font-mono font-bold text-emerald-400 shadow-md">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                     
+                      <div className="absolute top-2 right-3 pointer-events-none flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/90 dark:bg-black/80 backdrop-blur-md border border-slate-200 dark:border-white/10 text-[9px] font-mono font-bold text-[#1A73E8] dark:text-[#388BFD] shadow-sm">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#1A73E8] animate-pulse" />
                         <span>ATH ${CHART_DATA[timeframe].high}</span>
                       </div>
                     </div>
-                  </div>
+                  </div> */} 
 
-                  {/* Asset Grid: Gold, EUR, USD, GBP, BTC, ETH */}
+                 
                   <div className="grid grid-cols-2 gap-3.5 pt-4">
                     {assets.map((asset) => {
                       const c = COLOR_MAP[asset.color as keyof typeof COLOR_MAP];
@@ -597,34 +512,34 @@ export default function IntroSection() {
                       return (
                         <div
                           key={asset.symbol}
-                          className={`min-w-0 p-3 sm:p-4 rounded-2xl bg-white/[0.02] border transition-all duration-300 group/card cursor-pointer ${
+                          className={`min-w-0 p-3 sm:p-4 rounded-2xl transition-all duration-300 group/card cursor-pointer border ${
                             isTargeted
-                              ? 'border-emerald-500/60 bg-emerald-500/10 scale-[1.03] shadow-[0_0_15px_rgba(16,185,129,0.25)]'
-                              : `border-white/[0.05] ${c.hoverBorder} hover:bg-white/[0.04] hover:scale-[1.02]`
+                              ? 'border-[#1A73E8] bg-[#1A73E8]/10 scale-[1.02] shadow-sm'
+                              : 'bg-slate-50/70 dark:bg-white/[0.02] border-slate-200/80 dark:border-white/[0.06] hover:border-[#1A73E8]/40 hover:bg-slate-100/80 dark:hover:bg-white/[0.04]'
                           }`}
                         >
-                          <div className="flex items-center gap-2.5">
+                          {/* <div className="flex items-center gap-2.5">
                             <div
                               className={`w-6 h-6 rounded-full ${c.bg} ${c.text} flex items-center justify-center text-[11px] font-bold ${c.hoverBg} transition-colors ${
-                                isTargeted ? 'ring-2 ring-emerald-400/60' : ''
+                                isTargeted ? 'ring-2 ring-[#1A73E8]' : ''
                               }`}
                             >
                               {asset.icon}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-white truncate">{asset.name}</p>
-                              <p className="text-[10px] text-zinc-500">{asset.symbol}</p>
+                              <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{asset.name}</p>
+                              <p className="text-[10px] text-slate-500 dark:text-zinc-500">{asset.symbol}</p>
                             </div>
-                          </div>
+                          </div> */}
                           <div className="flex justify-between items-baseline pt-3">
-                            <span className="text-sm font-bold text-white">{asset.allocation}</span>
+                            <span className="text-sm font-bold text-slate-900 dark:text-white">{asset.allocation}</span>
                             <span
                               className={`text-[11px] font-medium font-mono transition-all duration-300 ${
                                 isTargeted
-                                  ? 'text-emerald-300 font-bold scale-105'
+                                  ? 'text-[#1A73E8] dark:text-[#388BFD] font-bold'
                                   : asset.change.startsWith('↓')
-                                  ? 'text-rose-400'
-                                  : 'text-emerald-400'
+                                  ? 'text-rose-500 dark:text-rose-400'
+                                  : 'text-emerald-600 dark:text-emerald-400'
                               }`}
                             >
                               {asset.change}
@@ -636,11 +551,10 @@ export default function IntroSection() {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
-
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

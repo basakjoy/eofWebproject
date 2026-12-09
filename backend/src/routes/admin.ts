@@ -12,16 +12,23 @@ const router = express.Router();
 
 const adminUserCreateSchema = z.object({
     name: z.string().trim().min(1).max(100),
+    username: z.string().trim().min(3).max(32).regex(/^[A-Za-z0-9._-]+$/)
+      .refine((value) => /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value), {
+        message: 'Username must contain uppercase, lowercase and a number',
+      }),
     email: z.string().trim().email().max(254),
+    phone: z.string().regex(/^\+[1-9]\d{6,14}$/).optional(),
     password: z.string().min(6).max(72),
-    role: z.enum(['user', 'trader', 'admin', 'super_admin', 'marketing_admin', 'signal_admin', 'content_admin', 'analyst']).optional(),
+    role: z.enum(['user', 'investor', 'premium', 'trader', 'admin', 'super_admin', 'marketing_admin', 'signal_admin', 'content_admin', 'analyst']).optional(),
     passwordConfirm: z.string().min(1).max(72).optional(),
     permissions: z.array(z.string().max(100)).max(50).optional(),
 }).strict();
 
 const adminUserUpdateSchema = z.object({
     name: z.string().trim().min(1).max(100).optional(),
-    role: z.enum(['user', 'trader', 'admin', 'super_admin', 'marketing_admin', 'signal_admin', 'content_admin', 'analyst']).optional(),
+    username: z.string().trim().min(3).max(32).regex(/^[A-Za-z0-9._-]+$/).optional(),
+    phone: z.string().regex(/^\+[1-9]\d{6,14}$/, 'Phone must include a valid country code').optional(),
+    role: z.enum(['user', 'investor', 'premium', 'trader', 'admin', 'super_admin', 'marketing_admin', 'signal_admin', 'content_admin', 'analyst']).optional(),
     status: z.enum(['active', 'inactive', 'banned']).optional(),
     passwordConfirm: z.string().min(1).max(72).optional(),
     permissions: z.array(z.string().max(100)).max(50).optional(),

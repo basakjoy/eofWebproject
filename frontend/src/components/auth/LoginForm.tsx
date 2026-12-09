@@ -144,7 +144,7 @@ export default function LoginForm() {
               autoCapitalize="none"
               spellCheck={false}
               required
-              className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0c243c]/15 focus:border-[#0c243c] transition-all font-medium text-sm"
+              className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-deep/15 focus:border-brand-deep transition-all font-medium text-sm"
             />
           </div>
         </div>
@@ -157,7 +157,7 @@ export default function LoginForm() {
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs font-bold text-[#0c243c] hover:underline"
+              className="text-xs font-bold text-brand-deep hover:underline"
             >
               {t('auth.forgotPassword', 'Forgot Password?')}
             </Link>
@@ -172,7 +172,7 @@ export default function LoginForm() {
               onChange={handleChange}
               autoComplete="current-password"
               required
-              className="w-full pl-10 pr-11 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0c243c]/15 focus:border-[#0c243c] transition-all font-medium text-sm"
+              className="w-full pl-10 pr-11 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-deep/15 focus:border-brand-deep transition-all font-medium text-sm"
             />
             <button
               type="button"
@@ -200,7 +200,7 @@ export default function LoginForm() {
               id="rememberMe"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 rounded border-gray-300 text-[#0c243c] focus:ring-[#0c243c] cursor-pointer"
+              className="w-4 h-4 rounded border-gray-300 text-brand-deep focus:ring-brand-deep cursor-pointer"
             />
             {t('auth.rememberEmail', 'Remember Email')}
           </label>
@@ -210,7 +210,7 @@ export default function LoginForm() {
         <Button
           type="submit"
           loading={loading}
-          className="w-full py-3.5 bg-[#0a2a2a] hover:bg-[#082222] text-white rounded-xl font-bold text-base transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
+          className="w-full py-3.5 bg-brand-deep hover:bg-brand-deep text-white rounded-xl font-bold text-base transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2"
         >
           {loading ? (
             t('auth.signingIn', 'Signing In...')

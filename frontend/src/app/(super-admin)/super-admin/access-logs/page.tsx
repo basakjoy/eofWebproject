@@ -34,7 +34,7 @@ const getSessionDuration = (session: AdminAccessLogSession) => {
 const displayAdmin = (admin: AdminAccessLogSession['admin']) =>
   admin?.username || admin?.email || admin?.name || 'Deleted administrator';
 
-const inputClass = 'min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] px-3 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-amber-300/60 focus:ring-2 focus:ring-amber-300/20';
+const inputClass = 'min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-amber-300/60 focus:ring-2 focus:ring-amber-300/20';
 
 export default function AdminAccessLogsPage() {
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
@@ -204,7 +204,7 @@ export default function AdminAccessLogsPage() {
         </p>
       )}
 
-      <div className="mt-7 grid gap-3 rounded-xl border border-white/10 bg-[#0b1019] p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-7 grid gap-3 rounded-xl border border-white/10 bg-panel-dark p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="block text-xs font-medium text-slate-400">
           Admin
           <select className={`${inputClass} mt-1.5`} value={admin} onChange={(event) => changeFilter(setAdmin)(event.target.value)}>
@@ -238,7 +238,7 @@ export default function AdminAccessLogsPage() {
         </label>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#0b1019]">
+      <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-panel-dark">
         {error && (
           <div className="flex flex-col gap-3 border-b border-rose-300/10 bg-rose-300/[0.05] p-4 text-sm text-rose-200 sm:flex-row sm:items-center sm:justify-between" role="alert">
             <span>{error}</span>

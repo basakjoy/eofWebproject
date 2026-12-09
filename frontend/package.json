@@ -4,8 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:admin": "node scripts/run-next-area.mjs dev admin",
+    "dev:super-admin": "node scripts/run-next-area.mjs dev super-admin",
     "build": "next build",
+    "build:admin": "node scripts/run-next-area.mjs build admin",
+    "build:super-admin": "node scripts/run-next-area.mjs build super-admin",
     "start": "next start",
+    "start:admin": "node scripts/run-next-area.mjs start admin",
+    "start:super-admin": "node scripts/run-next-area.mjs start super-admin",
     "lint": "eslint"
   },
   "dependencies": {

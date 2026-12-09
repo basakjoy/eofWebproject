@@ -5,37 +5,37 @@ export const getThemeColors = (theme: 'light' | 'dark') => {
   if (theme === 'light') {
     return {
       bg: {
-        primary: '#d5dae7',
-        secondary: '#070b14',
-        tertiary: '#0d111b',
-        card: '#0f1419',
-        hover: '#151b2e',
+        primary: '#F3F7F3',
+        secondary: '#FFFFFF',
+        tertiary: '#E7F0E8',
+        card: '#FFFFFF',
+        hover: '#EAF1E9',
       },
       text: {
-        primary: '#080303',
-        secondary: '#94a3b8',
-        tertiary: '#64748b',
+        primary: '#17231A',
+        secondary: '#536359',
+        tertiary: '#6F7F72',
       },
-      border: '#1e293b',
-      shadow: 'rgba(0, 0, 0, 0.3)',
+      border: 'rgba(47, 74, 56, 0.16)',
+      shadow: 'rgba(47, 74, 56, 0.12)',
     };
   }
 
   return {
     bg: {
-      primary: '#ffffff',
-      secondary: '#f8fafc',
-      tertiary: '#f1f5f9',
-      card: '#ffffff',
-      hover: '#f1f5f9',
+      primary: '#050807',
+      secondary: '#0A0F0D',
+      tertiary: '#151C18',
+      card: '#0F1512',
+      hover: '#151C18',
     },
     text: {
-      primary: '#1e293b',
-      secondary: '#64748b',
-      tertiary: '#94a3b8',
+      primary: '#FFFFFF',
+      secondary: '#AAB3AC',
+      tertiary: '#8A918D',
     },
-    border: '#e2e8f0',
-    shadow: 'rgba(0, 0, 0, 0.07)',
+    border: 'rgba(255, 255, 255, 0.08)',
+    shadow: 'rgba(0, 0, 0, 0.4)',
   };
 };
 

@@ -56,6 +56,7 @@ const accessModules = [
   { label: 'Broker management', view: ['view_brokers'], manage: ['view_brokers', 'manage_brokers'] },
   { label: 'Deposit approvals', view: ['view_deposits'], manage: ['view_deposits', 'manage_deposits'] },
   { label: 'Support', view: ['view_support'], manage: ['view_support', 'manage_support'] },
+  { label: 'Trade history', view: ['view_trade_history'], manage: ['manage_trade_history'] },
 ];
 
 const displayIdentity = (admin: AdminRecord) => admin.username || admin.email || admin.name;
@@ -344,7 +345,7 @@ export default function SuperAdminPage() {
   };
 
   return (
-    <div className="min-h-full bg-[#080b12] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
+    <div className="min-h-full bg-panel-dark px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -386,7 +387,7 @@ export default function SuperAdminPage() {
               <Link
                 key={href}
                 href={href}
-                className="group flex min-h-[112px] items-start gap-3 rounded-xl border border-white/10 bg-[#0b1019] p-4 transition-colors hover:border-amber-300/25 hover:bg-white/[0.045] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                className="group flex min-h-[112px] items-start gap-3 rounded-xl border border-white/10 bg-panel-dark p-4 transition-colors hover:border-amber-300/25 hover:bg-white/[0.045] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-300/15 bg-amber-300/[0.06] text-amber-200">
                   <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -457,7 +458,7 @@ export default function SuperAdminPage() {
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                       placeholder="Filter by IP address"
-                      className="min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                      className="min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                     />
                   </label>
                   <button
@@ -490,7 +491,7 @@ export default function SuperAdminPage() {
                   <select
                     value={adminFilter}
                     onChange={(event) => setAdminFilter(event.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] px-3 text-sm text-slate-200 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                    className="min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-slate-200 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                   >
                     <option value="">All administrators</option>
                     {admins.map((admin) => (
@@ -666,7 +667,7 @@ export default function SuperAdminPage() {
                   <select
                     value={accountRole}
                     onChange={(event) => setAccountRole(event.target.value as 'admin' | 'super_admin')}
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                   >
                     <option value="admin">Admin — selected dashboard access</option>
                     <option value="super_admin">Super admin — full platform access</option>
@@ -682,7 +683,7 @@ export default function SuperAdminPage() {
                     maxLength={32}
                     pattern="[A-Za-z0-9._-]+"
                     autoComplete="username"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] px-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white placeholder:text-slate-500 focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                     placeholder="e.g. platform.owner"
                   />
                   <span className="mt-1.5 block text-[11px] text-slate-500">3–32 letters, numbers, dots, underscores or hyphens.</span>
@@ -697,7 +698,7 @@ export default function SuperAdminPage() {
                     minLength={12}
                     maxLength={72}
                     autoComplete="new-password"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                   />
                   <span className="mt-1.5 block text-[11px] text-slate-500">At least 12 characters. Share securely; it is not shown again.</span>
                 </label>
@@ -710,7 +711,7 @@ export default function SuperAdminPage() {
                     required
                     maxLength={72}
                     autoComplete="current-password"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1019] px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                    className="mt-1.5 min-h-11 w-full rounded-lg border border-white/10 bg-panel-dark px-3 text-sm text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                   />
                   <span className="mt-1.5 block text-[11px] text-slate-500">Required to verify this privileged action. It is never stored in access logs.</span>
                 </label>
@@ -728,7 +729,7 @@ export default function SuperAdminPage() {
                             aria-label={`${module.label} access`}
                             value={getModuleAccess(selectedPermissions, module)}
                             onChange={(event) => setSelectedPermissions(setModuleAccess(selectedPermissions, module, event.target.value as ModuleAccess))}
-                            className="min-h-9 w-32 shrink-0 rounded-md border border-white/10 bg-[#0b1019] px-2 text-xs text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                            className="min-h-9 w-32 shrink-0 rounded-md border border-white/10 bg-panel-dark px-2 text-xs text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                           >
                             <option value="none">No access</option>
                             <option value="view">View only</option>
@@ -821,7 +822,7 @@ export default function SuperAdminPage() {
                                   aria-label={`${module.label} access for ${displayIdentity(admin)}`}
                                   value={getModuleAccess(editingPermissions, module)}
                                   onChange={(event) => setEditingPermissions(setModuleAccess(editingPermissions, module, event.target.value as ModuleAccess))}
-                                  className="min-h-9 w-32 shrink-0 rounded-md border border-white/10 bg-[#0b1019] px-2 text-xs text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
+                                  className="min-h-9 w-32 shrink-0 rounded-md border border-white/10 bg-panel-dark px-2 text-xs text-white focus:border-amber-300/60 focus:outline-none focus:ring-2 focus:ring-amber-300/20"
                                 >
                                   <option value="none">No access</option>
                                   <option value="view">View only</option>

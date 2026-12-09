@@ -36,7 +36,7 @@ export default function TradingToolsSection() {
   ];
 
   return (
-    <section className="py-24 bg-[#020817] relative">
+    <section className="py-24 bg-background relative">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <span className="text-xs font-black text-blue-500 uppercase tracking-[0.3em]">Institutional Grade</span>

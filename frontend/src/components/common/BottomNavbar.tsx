@@ -72,7 +72,7 @@ export default function BottomNavbar() {
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
           className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] max-w-[95vw] sm:max-w-fit pointer-events-auto"
         >
-          <div className="flex items-center gap-1 sm:gap-2 px-3 py-2 rounded-full bg-[#121217]/90 backdrop-blur-2xl border border-white/15 shadow-[0_12px_45px_rgba(0,0,0,0.85),0_0_25px_rgba(255,107,0,0.15)] transition-all">
+          <div className="flex items-center gap-1 sm:gap-2 px-3 py-2 rounded-full bg-white/90 dark:bg-[#0B111C]/90 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-[0_12px_45px_rgba(0,0,0,0.15)] dark:shadow-[0_12px_45px_rgba(0,0,0,0.85)] transition-all">
             
             {/* Nav Items */}
             <div className="flex items-center gap-1 sm:gap-1.5">
@@ -86,8 +86,8 @@ export default function BottomNavbar() {
                     href={item.href}
                     className={`relative flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium transition-all group ${
                       isActive
-                        ? 'bg-white/15 text-white font-semibold shadow-inner'
-                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        ? 'bg-slate-100 dark:bg-white/15 text-[#1A73E8] dark:text-white font-semibold shadow-inner'
+                        : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-white/5'
                     }`}
                   >
                     <div className="relative">
@@ -95,16 +95,16 @@ export default function BottomNavbar() {
                         size={16}
                         className={`transition-transform duration-200 group-hover:scale-110 ${
                           isActive
-                            ? 'text-[#FF6B00]'
+                            ? 'text-[#1A73E8]'
                             : item.highlight
-                            ? 'text-amber-400'
-                            : 'text-gray-400 group-hover:text-white'
+                            ? 'text-[#1A73E8]'
+                            : 'text-slate-500 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-white'
                         }`}
                       />
                       {item.highlight && (
                         <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6B00] opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF6B00]"></span>
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1A73E8] opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#1A73E8]"></span>
                         </span>
                       )}
                     </div>
@@ -117,23 +117,23 @@ export default function BottomNavbar() {
             </div>
 
             {/* Separator */}
-            <div className="w-[1px] h-5 bg-white/10 mx-1 hidden sm:block" />
+            <div className="w-[1px] h-5 bg-slate-200 dark:bg-white/10 mx-1 hidden sm:block" />
 
             {/* Primary Action / Auth CTA */}
             <div className="flex items-center gap-1.5 pl-1 sm:pl-0">
               {isAuthenticated && user ? (
                 <Link
                   href={getDashboardPath(user)}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white text-black hover:bg-gray-200 text-xs font-semibold transition-all shadow-sm group"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-black hover:bg-slate-800 dark:hover:bg-gray-200 text-xs font-semibold transition-all shadow-sm group"
                   title="Go to Dashboard"
                 >
-                  <LayoutDashboard size={14} className="text-black group-hover:rotate-6 transition-transform" />
+                  <LayoutDashboard size={14} className="group-hover:rotate-6 transition-transform" />
                   <span className="hidden md:inline-block">Dashboard</span>
                 </Link>
               ) : (
                 <Link
                   href="/register"
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A00] hover:brightness-110 text-white text-xs font-semibold transition-all shadow-[0_0_15px_rgba(255,107,0,0.4)] group active:scale-95"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white text-xs font-semibold transition-all shadow-[0_2px_12px_rgba(26,115,232,0.35)] group active:scale-95"
                 >
                   <UserPlus size={14} className="group-hover:scale-110 transition-transform" />
                   <span className="hidden sm:inline-block">Sign Up</span>
@@ -143,7 +143,7 @@ export default function BottomNavbar() {
               {/* Scroll to Top */}
               <button
                 onClick={scrollToTop}
-                className="p-2 rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors group"
+                className="p-2 rounded-full text-slate-500 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors group"
                 title="Scroll to Top"
                 aria-label="Scroll to top of page"
               >

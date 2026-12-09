@@ -61,8 +61,8 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} dir={dir} data-scroll-behavior="smooth" suppressHydrationWarning className={fontVariables}>
-      <body className={`${inter.className} antialiased selection:bg-[#FF6B00] selection:text-white`}>
-        <Providers>
+      <body className={`${inter.className} antialiased selection:bg-primary selection:text-white`} suppressHydrationWarning>
+        <Providers>  
           <ThemeProvider>
             {children}
           </ThemeProvider>

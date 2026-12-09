@@ -71,7 +71,7 @@ export default function ForgotPasswordForm({ token }: ForgotPasswordFormProps) {
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col">
         <Link href="/home" className="mb-12 inline-flex w-fit items-center gap-2">
           <LogoIcon size={32} />
-          <span className="text-lg font-black uppercase tracking-tight text-[#0c243c]">Empire of Forex</span>
+          <span className="text-lg font-black uppercase tracking-tight text-brand-deep">Empire of Forex</span>
         </Link>
 
         <section className="my-auto pb-12">
@@ -84,14 +84,14 @@ export default function ForgotPasswordForm({ token }: ForgotPasswordFormProps) {
               <p className="mt-3 text-sm leading-6 text-gray-600">
                 {t('auth.passwordResetSuccessDescription', 'Your account is ready. Sign in with your new password.')}
               </p>
-              <Link href={loginHref} className="mt-7 inline-flex w-full justify-center rounded-lg bg-[#0a2a2a] px-4 py-3 font-bold text-white hover:bg-[#082222]">
+              <Link href={loginHref} className="mt-7 inline-flex w-full justify-center rounded-lg bg-brand-deep px-4 py-3 font-bold text-white hover:bg-brand-deep">
                 {t('auth.backToSignIn', 'Back to Sign In')}
               </Link>
             </div>
           ) : (
             <>
               <div className="mb-8">
-                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-[#e8f0ef] text-[#0a2a2a]">
+                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-[#e8f0ef] text-brand-deep">
                   {token ? <LockKeyhole className="h-5 w-5" /> : <Mail className="h-5 w-5" />}
                 </div>
                 <h1 className="text-2xl font-bold text-gray-900">
@@ -129,7 +129,7 @@ export default function ForgotPasswordForm({ token }: ForgotPasswordFormProps) {
                       minLength={6}
                       maxLength={72}
                       required
-                      className="mt-2 w-full rounded-lg border border-gray-300 px-3.5 py-3 text-sm font-normal text-gray-900 outline-none transition focus:border-[#0a2a2a] focus:ring-2 focus:ring-[#0a2a2a]/15"
+                      className="mt-2 w-full rounded-lg border border-gray-300 px-3.5 py-3 text-sm font-normal text-gray-900 outline-none transition focus:border-brand-deep focus:ring-2 focus:ring-brand-deep/15"
                     />
                   </label>
                   <label className="block text-sm font-semibold text-gray-700">
@@ -142,10 +142,10 @@ export default function ForgotPasswordForm({ token }: ForgotPasswordFormProps) {
                       minLength={6}
                       maxLength={72}
                       required
-                      className="mt-2 w-full rounded-lg border border-gray-300 px-3.5 py-3 text-sm font-normal text-gray-900 outline-none transition focus:border-[#0a2a2a] focus:ring-2 focus:ring-[#0a2a2a]/15"
+                      className="mt-2 w-full rounded-lg border border-gray-300 px-3.5 py-3 text-sm font-normal text-gray-900 outline-none transition focus:border-brand-deep focus:ring-2 focus:ring-brand-deep/15"
                     />
                   </label>
-                  <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0a2a2a] px-4 py-3 font-bold text-white transition hover:bg-[#082222] disabled:cursor-not-allowed disabled:opacity-60">
+                  <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-deep px-4 py-3 font-bold text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-60">
                     {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                     {loading ? t('auth.resettingPassword', 'Resetting Password...') : t('auth.resetPassword', 'Reset Password')}
                   </button>
@@ -161,15 +161,15 @@ export default function ForgotPasswordForm({ token }: ForgotPasswordFormProps) {
                       autoComplete="email"
                       autoCapitalize="none"
                       required
-                      className="mt-2 w-full rounded-lg border border-gray-300 px-3.5 py-3 text-sm font-normal text-gray-900 outline-none transition focus:border-[#0a2a2a] focus:ring-2 focus:ring-[#0a2a2a]/15"
+                      className="mt-2 w-full rounded-lg border border-gray-300 px-3.5 py-3 text-sm font-normal text-gray-900 outline-none transition focus:border-brand-deep focus:ring-2 focus:ring-brand-deep/15"
                     />
                   </label>
-                  <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0a2a2a] px-4 py-3 font-bold text-white transition hover:bg-[#082222] disabled:cursor-not-allowed disabled:opacity-60">
+                  <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-deep px-4 py-3 font-bold text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-60">
                     {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                     {loading ? t('auth.sendingResetLink', 'Sending reset link...') : t('auth.sendResetLink', 'Send Reset Link')}
                   </button>
                   {notice && (
-                    <button type="button" onClick={() => setNotice('')} className="w-full py-2 text-sm font-semibold text-[#0a2a2a] hover:underline">
+                    <button type="button" onClick={() => setNotice('')} className="w-full py-2 text-sm font-semibold text-brand-deep hover:underline">
                       {t('auth.requestAnotherLink', 'Request another link')}
                     </button>
                   )}

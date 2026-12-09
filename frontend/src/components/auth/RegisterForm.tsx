@@ -50,6 +50,7 @@ export default function RegisterForm() {
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
+    username: '',
     email: '',
     phone: '',
     password: '',
@@ -138,6 +139,16 @@ export default function RegisterForm() {
       return;
     }
 
+    const username = formData.username.trim();
+    if (!/^[A-Za-z0-9._-]{3,32}$/.test(username)) {
+      setError('Username must be 3-32 characters and use only letters, numbers, dots, underscores or hyphens');
+      return;
+    }
+    if (!/[A-Z]/.test(username) || !/[a-z]/.test(username) || !/[0-9]/.test(username)) {
+      setError('Username must contain at least one uppercase letter, one lowercase letter and one number');
+      return;
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -159,6 +170,7 @@ export default function RegisterForm() {
     try {
       const response = await authApi.register({
         name: `${formData.firstName} ${formData.lastName}`,
+        username,
         email: formData.email,
         password: formData.password,
         phone,
@@ -228,7 +240,7 @@ export default function RegisterForm() {
               onClick={() => setUserType('user')}
               className={`py-2 px-3 rounded-xl text-xs font-bold transition-all ${
                 userType === 'user'
-                  ? 'bg-[#0a2a2a] text-white shadow-md'
+                  ? 'bg-brand-deep text-white shadow-md'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -239,7 +251,7 @@ export default function RegisterForm() {
               onClick={() => setUserType('investor')}
               className={`py-2 px-3 rounded-xl text-xs font-bold transition-all ${
                 userType === 'investor'
-                  ? 'bg-[#0a2a2a] text-white shadow-md'
+                  ? 'bg-brand-deep text-white shadow-md'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -273,6 +285,25 @@ export default function RegisterForm() {
               className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300 transition-all font-medium text-sm"
             />
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">{t('auth.username', 'Username')}</label>
+          <input
+            type="text"
+            name="username"
+            placeholder="ExampleName123"
+            value={formData.username}
+            onChange={handleChange}
+            autoComplete="username"
+            minLength={3}
+            maxLength={32}
+            pattern="[A-Za-z0-9._-]+"
+            title="Use 3-32 letters, numbers, dots, underscores or hyphens"
+            required
+            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-300 transition-all font-medium text-sm"
+          />
+          <p className="text-[11px] text-gray-500">Must include uppercase, lowercase and a number.</p>
         </div>
 
         <div className="space-y-1.5">
@@ -344,10 +375,10 @@ export default function RegisterForm() {
         </div>
 
         <div className="flex items-center gap-2 py-2">
-            <input type="checkbox" required id="terms" className="w-4 h-4 rounded border-gray-300 text-[#0c243c] focus:ring-[#0c243c] cursor-pointer" />
+            <input type="checkbox" required id="terms" className="w-4 h-4 rounded border-gray-300 text-brand-deep focus:ring-brand-deep cursor-pointer" />
             <label htmlFor="terms" className="text-xs text-gray-500 font-medium cursor-pointer">
                {t('auth.termsAgreement', 'I accept the Terms and Conditions')}{' '}
-               <Link href={getLocalizedPath('/terms-of-service', locale)} className="text-[#0c243c] font-black underline decoration-2 ml-1">
+               <Link href={getLocalizedPath('/terms-of-service', locale)} className="text-brand-deep font-black underline decoration-2 ml-1">
                  {t('footer.termsOfService', 'Terms of Service')}
                </Link>
             </label>
@@ -356,7 +387,7 @@ export default function RegisterForm() {
         <Button 
           type="submit" 
           loading={loading} 
-          className="w-full py-3.5 bg-[#0a2a2a] hover:bg-[#082222] text-white rounded-xl font-bold text-base transition-all shadow-lg shadow-[#0a2a2a]/10 cursor-pointer"
+          className="w-full py-3.5 bg-brand-deep hover:bg-brand-deep text-white rounded-xl font-bold text-base transition-all shadow-lg shadow-[var(--color-brand-deep)]/10 cursor-pointer"
         >
           {t('auth.createFreeAccount', 'Create Free Account')}
         </Button>

@@ -3,6 +3,7 @@ import { DefaultEventsMap, Server, Socket } from 'socket.io';
 import { prisma } from '../database';
 import { isSuperAdminUser } from '../middleware/auth';
 import { isAdminAccount, verifyAccessToken } from '../lib/tokens';
+import { getAllowedOrigins } from '../lib/cors';
 import { AdminSessionExitReason } from '@prisma/client';
 
 interface AdminSocketData {
@@ -22,7 +23,7 @@ let socketServer: Server | undefined;
 export const setupAdminPresenceSocket = (server: HttpServer): Server => {
   const io = new Server(server, {
     cors: {
-      origin: (process.env.CORS_ORIGIN || 'http://localhost:3000').split(',').map((origin) => origin.trim()),
+      origin: getAllowedOrigins(['http://localhost:3000']),
       credentials: process.env.CORS_CREDENTIALS === 'true',
     },
   });

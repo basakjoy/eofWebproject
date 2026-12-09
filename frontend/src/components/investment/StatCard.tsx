@@ -21,8 +21,8 @@ export default function StatCard ({
     return (
         <div className="stat-card">
             <div className="flex items-start justify-between mb-4">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: "rgba(13, 115, 237, 0.1)" }}>
-                    <Icon className="w-6 h-6" style={{ color: "#0D73ED" }} />
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: "rgba(var(--rgb-primary), 0.1)" }}>
+                    <Icon className="w-6 h-6" style={{ color: "var(--color-primary)" }} />
                 </div>
                 <div className="flex items-center gap-1 text-sm font-medium" style={{ color: isPositive ? "#10b981" : "#ef4444" }}>
                     {isPositive ? (

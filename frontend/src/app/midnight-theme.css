@@ -1,16 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  --midnight-bg: #0B0A10;
-  --midnight-sidebar: rgba(17, 16, 22, 0.8);
-  --midnight-card: rgba(22, 21, 28, 0.6);
-  --midnight-header: rgba(11, 10, 16, 0.7);
-  --midnight-border: rgba(255, 255, 255, 0.05);
-  --midnight-border-bright: rgba(255, 255, 255, 0.1);
-  --purple-neon: #A855F7;
-  --purple-neon-glow: rgba(168, 85, 247, 0.4);
-  --text-primary: #FFFFFF;
-  --text-secondary: #94A3B8;
+  --midnight-bg: var(--color-background);
+  --midnight-sidebar: color-mix(in srgb, var(--color-panel-dark) 88%, transparent);
+  --midnight-card: color-mix(in srgb, var(--color-card-dark) 88%, transparent);
+  --midnight-header: color-mix(in srgb, var(--color-background) 85%, transparent);
+  --midnight-border: var(--color-border);
+  --midnight-border-bright: color-mix(in srgb, var(--color-foreground) 16%, transparent);
+  --purple-neon: var(--color-primary);
+  --purple-neon-glow: rgba(var(--rgb-primary), 0.4);
+  --text-primary: var(--color-foreground);
+  --text-secondary: var(--color-muted-foreground);
   --glass-blur: blur(12px);
 }
 

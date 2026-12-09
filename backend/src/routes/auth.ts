@@ -18,6 +18,10 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const registrationSchema = z.object({
   name: z.string().trim().min(1).max(100),
+  username: z.string().trim().min(3).max(32).regex(/^[A-Za-z0-9._-]+$/)
+    .refine((value) => /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value), {
+      message: 'Username must contain uppercase, lowercase and a number',
+    }),
   email: z.string().trim().email().max(254),
   password: z.string().min(6).max(72),
   phone: z.string().max(30).optional(),
@@ -50,23 +54,36 @@ router.post('/register', authLimiter, async (req: Request, res: Response) => {
   try {
     const parsed = registrationSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ success: false, message: 'Invalid registration details' });
-    const { name, email, password, phone, userType = 'user' } = parsed.data;
+    const { name, username, email, password, phone, userType = 'user' } = parsed.data;
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedUsername = username.trim().toLowerCase();
     const normalizedPhone = phone ? String(phone).replace(/(?!^\+)\D/g, '') : null;
 
     if (normalizedPhone && !/^\+[1-9]\d{6,14}$/.test(normalizedPhone)) {
       return res.status(400).json({ success: false, message: 'Phone must include a valid country code' });
     }
 
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email: normalizedEmail },
+    // Check whether email or username is already registered
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: normalizedEmail },
+          { username: normalizedUsername },
+        ],
+      },
+      select: { id: true, email: true, username: true },
     });
 
-    if (existingUser) {
+    if (existingUser?.email === normalizedEmail) {
       return res.status(400).json({
         success: false,
         message: 'Email already registered',
+      });
+    }
+    if (existingUser?.username === normalizedUsername) {
+      return res.status(409).json({
+        success: false,
+        message: 'Username already taken',
       });
     }
 
@@ -78,6 +95,7 @@ router.post('/register', authLimiter, async (req: Request, res: Response) => {
       data: {
         id: randomUUID(),
         name: name.trim(),
+        username: normalizedUsername,
         email: normalizedEmail,
         password: hashedPassword,
         phone: normalizedPhone,
@@ -88,6 +106,10 @@ router.post('/register', authLimiter, async (req: Request, res: Response) => {
 
     // Create JWT token
     const tokens = await createSessionTokens(user);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLogin: new Date() },
+    });
 
     res.status(201).json({
       success: true,
@@ -95,6 +117,7 @@ router.post('/register', authLimiter, async (req: Request, res: Response) => {
       data: {
         id: user.id,
         name: user.name,
+        username: user.username,
         email: user.email,
         role: user.role,
         phone: user.phone,
@@ -164,6 +187,10 @@ router.post('/login', authLimiter, async (req: Request, res: Response) => {
     const tokens = await createSessionTokens(user, {
       ipAddress: getIp(req),
       userAgent: req.get('user-agent') || null,
+    });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLogin: new Date() },
     });
 
     res.json({
@@ -623,6 +650,10 @@ router.post('/google', authLimiter, async (req: Request, res: Response) => {
     const tokens = await createSessionTokens(user, {
       ipAddress: getIp(req),
       userAgent: req.get('user-agent') || null,
+    });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLogin: new Date() },
     });
 
     res.json({

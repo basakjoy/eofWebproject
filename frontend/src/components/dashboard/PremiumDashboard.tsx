@@ -102,7 +102,7 @@ export default function PremiumDashboard() {
       value: signalsLoading ? '—' : signalsError ? 'Unavailable' : activeSignalCount.toLocaleString(),
       detail: t('userDashboard.premium.activeSignalsDetail', 'Currently open setups'),
       icon: Signal,
-      accent: 'text-[#FF8A32] bg-[#FF6B00]/10',
+      accent: 'text-brand-sage bg-primary/10',
     },
     {
       label: t('userDashboard.premium.capitalDeployed', 'Capital Deployed'),
@@ -133,7 +133,7 @@ export default function PremiumDashboard() {
       label: t('userDashboard.premium.browseSignals', 'Browse signals'),
       description: t('userDashboard.premium.browseSignalsDesc', 'Review active market setups'),
       icon: Activity,
-      accent: 'text-[#FF8A32]',
+      accent: 'text-brand-sage',
     },
     {
       href: '/dashboard/investments',
@@ -155,7 +155,7 @@ export default function PremiumDashboard() {
     <div className="min-h-full space-y-6 px-4 py-6 text-white sm:px-6 xl:px-8">
       <header className="flex flex-col gap-5 border-b border-white/[0.07] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF8A32]">
+          <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-sage">
             <ShieldCheck className="h-3.5 w-3.5" />
             {t('userDashboard.premium.workspaceLabel', 'Premium workspace')}
           </div>
@@ -168,7 +168,7 @@ export default function PremiumDashboard() {
         </div>
         <Link
           href="/signals"
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FF6B00] px-4 text-sm font-semibold text-[#160B03] transition-colors hover:bg-[#FF8A32] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050508]"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-[#160B03] transition-colors hover:bg-brand-sage focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sage focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]"
         >
           {t('userDashboard.premium.openSignals', 'Open signals desk')}
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -186,7 +186,7 @@ export default function PremiumDashboard() {
         {metrics.map((metric) => {
           const Icon = metric.icon;
           return (
-            <article key={metric.label} className="min-w-0 rounded-xl border border-white/[0.07] bg-[#0C0C10] p-4 sm:p-5">
+            <article key={metric.label} className="min-w-0 rounded-xl border border-white/[0.07] bg-panel-dark p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">{metric.label}</p>
@@ -203,11 +203,11 @@ export default function PremiumDashboard() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.9fr)]">
-        <article className="min-w-0 rounded-xl border border-white/[0.07] bg-[#0C0C10] p-4 sm:p-5">
+        <article className="min-w-0 rounded-xl border border-white/[0.07] bg-panel-dark p-4 sm:p-5">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-[#FF8A32]" aria-hidden="true" />
+                <CalendarDays className="h-4 w-4 text-brand-sage" aria-hidden="true" />
                 <h2 className="text-sm font-semibold text-white">{t('userDashboard.premium.contributionHistory', 'Contribution history')}</h2>
               </div>
               <p className="mt-1 text-xs text-white/40">{t('userDashboard.premium.contributionHistoryDetail', 'Investment capital added by month, over the last six months')}</p>
@@ -226,7 +226,7 @@ export default function PremiumDashboard() {
               <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
                 <Wallet className="h-5 w-5 text-white/25" aria-hidden="true" />
                 <p className="text-sm text-white/50">{t('userDashboard.premium.noInvestments', 'No investments to chart yet.')}</p>
-                <Link href="/dashboard/investments" className="text-xs font-medium text-[#FF8A32] hover:text-white">
+                <Link href="/dashboard/investments" className="text-xs font-medium text-brand-sage hover:text-white">
                   {t('userDashboard.premium.explorePlans', 'Explore investment plans')} <ArrowRight className="inline h-3 w-3" aria-hidden="true" />
                 </Link>
               </div>
@@ -235,28 +235,28 @@ export default function PremiumDashboard() {
                 <AreaChart data={contributionHistory} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="premiumContributions" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#FF6B00" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#FF6B00" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="#FFFFFF" strokeOpacity={0.07} vertical={false} />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#71717A', fontSize: 11 }} dy={8} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: '#71717A', fontSize: 10 }} tickFormatter={(value: number) => `$${value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value}`} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#111116', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff' }}
+                    contentStyle={{ backgroundColor: 'var(--color-card-dark)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff' }}
                     formatter={(value: number | undefined) => [currencyFormatter.format(value ?? 0), t('userDashboard.premium.capitalAdded', 'Capital added')]}
                   />
-                  <Area type="monotone" dataKey="amount" stroke="#FF8A32" strokeWidth={2} fill="url(#premiumContributions)" activeDot={{ r: 4 }} />
+                  <Area type="monotone" dataKey="amount" stroke="var(--color-brand-sage)" strokeWidth={2} fill="url(#premiumContributions)" activeDot={{ r: 4 }} />
                 </AreaChart>
               </ResponsiveContainer>
             )}
           </div>
         </article>
 
-        <article className="min-w-0 rounded-xl border border-white/[0.07] bg-[#0C0C10] p-4 sm:p-5">
+        <article className="min-w-0 rounded-xl border border-white/[0.07] bg-panel-dark p-4 sm:p-5">
           <div className="mb-4">
             <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-[#FF8A32]" aria-hidden="true" />
+              <Activity className="h-4 w-4 text-brand-sage" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-white">{t('userDashboard.premium.activeSignalMix', 'Active signal mix')}</h2>
             </div>
             <p className="mt-1 text-xs text-white/40">{t('userDashboard.premium.latestSignalsMix', 'Buy and sell setups in the latest active signals')}</p>
@@ -278,7 +278,7 @@ export default function PremiumDashboard() {
                   <Pie data={monthlySignalMix} dataKey="value" nameKey="name" innerRadius={53} outerRadius={76} paddingAngle={4} stroke="none">
                     {monthlySignalMix.map((entry, index) => <Cell key={entry.name} fill={signalColors[index]} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ backgroundColor: '#111116', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff' }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'var(--color-card-dark)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff' }} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
@@ -302,13 +302,13 @@ export default function PremiumDashboard() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.9fr)]">
-        <article className="min-w-0 overflow-hidden rounded-xl border border-white/[0.07] bg-[#0C0C10]">
+        <article className="min-w-0 overflow-hidden rounded-xl border border-white/[0.07] bg-panel-dark">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-4 sm:px-5">
             <div>
               <h2 className="text-sm font-semibold text-white">{t('userDashboard.premium.recentSignals', 'Recent active signals')}</h2>
               <p className="mt-1 text-xs text-white/40">{t('userDashboard.premium.recentSignalsDetail', 'The latest market setups available to your account')}</p>
             </div>
-            <Link href="/signals" className="inline-flex items-center gap-1 text-xs font-medium text-[#FF8A32] transition-colors hover:text-white">
+            <Link href="/signals" className="inline-flex items-center gap-1 text-xs font-medium text-brand-sage transition-colors hover:text-white">
               {t('userDashboard.premium.viewAll', 'View all')} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -357,9 +357,9 @@ export default function PremiumDashboard() {
           )}
         </article>
 
-        <aside className="rounded-xl border border-white/[0.07] bg-[#0C0C10] p-4 sm:p-5">
+        <aside className="rounded-xl border border-white/[0.07] bg-panel-dark p-4 sm:p-5">
           <div className="mb-2 flex items-center gap-2">
-            <ArrowDownRight className="h-4 w-4 text-[#FF8A32]" aria-hidden="true" />
+            <ArrowDownRight className="h-4 w-4 text-brand-sage" aria-hidden="true" />
             <h2 className="text-sm font-semibold text-white">{t('userDashboard.premium.tradingTools', 'Trading tools')}</h2>
           </div>
           <p className="mb-4 text-xs text-white/40">{t('userDashboard.premium.tradingToolsDetail', 'Go directly to your key trading workflows.')}</p>
@@ -367,7 +367,7 @@ export default function PremiumDashboard() {
             {quickLinks.map((item) => {
               const Icon = item.icon;
               return (
-                <Link key={item.href} href={item.href} className="group flex items-center gap-3 py-3 first:pt-2 last:pb-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A32]">
+                <Link key={item.href} href={item.href} className="group flex items-center gap-3 py-3 first:pt-2 last:pb-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sage">
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] ${item.accent}`}>
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>

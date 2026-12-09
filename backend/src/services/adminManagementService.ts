@@ -7,9 +7,11 @@ export interface AdminSummary {
   id: string;
   email: string | null;
   username: string | null;
+  phone: string | null;
   name: string;
   role: string;
   status: string;
+  lastLogin: Date | null;
   adminScope: AdminScope | null;
   adminScopeGrantedAt: Date | null;
   adminScopeGrantedBy?: string;
@@ -22,7 +24,7 @@ export interface ApiResult<T> {
   error?: string;
 }
 
-const adminRoles = ['admin', 'super_admin', 'marketing_admin', 'signal_admin', 'content_admin'];
+const adminRoles = ['admin', 'super_admin', 'superadmin', 'marketing_admin', 'signal_admin', 'content_admin'];
 
 export async function listAdmins(): Promise<ApiResult<AdminSummary[]>> {
   try {
@@ -37,15 +39,17 @@ export async function listAdmins(): Promise<ApiResult<AdminSummary[]>> {
         id: true,
         email: true,
         username: true,
+        phone: true,
         name: true,
         role: true,
         status: true,
+        lastLogin: true,
         adminScope: true,
         adminScopeGrantedAt: true,
         adminScopeGrantedBy: true,
         adminPermissions: { select: { permission: true } },
       },
-      orderBy: { adminScopeGrantedAt: 'desc' },
+      orderBy: [{ adminScopeGrantedAt: 'desc' }, { username: 'asc' }, { id: 'asc' }],
     });
 
     return {
@@ -97,9 +101,11 @@ export async function createAdminUser(
           id: true,
           username: true,
           email: true,
+          phone: true,
           name: true,
           role: true,
           status: true,
+          lastLogin: true,
           adminScope: true,
           adminScopeGrantedAt: true,
           adminScopeGrantedBy: true,

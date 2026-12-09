@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-admin
+.next-super-admin
+out
+coverage
+.git
+.env
+.env.*
+*.tsbuildinfo
+npm-debug.log*

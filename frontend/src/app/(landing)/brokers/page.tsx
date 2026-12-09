@@ -110,7 +110,7 @@ export default function BrokersPromotionalPage() {
   );
 
   return (
-    <div className="w-full min-h-screen bg-[#030305] text-white overflow-x-hidden">
+    <div className="w-full min-h-screen bg-background text-white overflow-x-hidden">
 
       {/* ── Ambient Background ── */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
@@ -119,10 +119,10 @@ export default function BrokersPromotionalPage() {
           alt="Markets Background"
           className="w-full h-full object-cover opacity-50 mix-blend-luminosity scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#030305]/70 via-[#030305]/85 to-[#030305]" />
-        <div className="absolute -top-40 right-[-15%] w-[800px] h-[800px] bg-[#FF6B00]/10 rounded-full blur-[150px]" />
-        <div className="absolute top-[35%] left-[-10%] w-[600px] h-[600px] bg-[#FF3D00]/8 rounded-full blur-[150px]" />
-        <div className="absolute bottom-[-10%] right-[10%] w-[600px] h-[600px] bg-[#FF6B00]/10 rounded-full blur-[150px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
+        <div className="absolute -top-40 right-[-15%] w-[800px] h-[800px] bg-primary/10 rounded-full blur-[150px]" />
+        <div className="absolute top-[35%] left-[-10%] w-[600px] h-[600px] bg-brand-deep/8 rounded-full blur-[150px]" />
+        <div className="absolute bottom-[-10%] right-[10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px]" />
       </div>
 
       <div className="relative z-10">
@@ -134,7 +134,7 @@ export default function BrokersPromotionalPage() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FF6B00]/10 border border-[#FF6B00]/20 text-xs font-bold text-[#FF6B00] mb-8 backdrop-blur-md"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary mb-8 backdrop-blur-md"
             >
               <Award className="w-3.5 h-3.5" />
               {t('brokers.heroBadge', 'TRUSTED & VERIFIED PARTNERS · EMPIRE OF FOREX')}
@@ -147,7 +147,7 @@ export default function BrokersPromotionalPage() {
               className="text-5xl sm:text-7xl lg:text-[5.5rem] text-white leading-[1.05] tracking-tight mb-6"
             >
               {t('brokers.heroTitlePrefix', 'Top Forex')}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8C00] to-[#FFB800]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-brand-sage to-brand-sage">
                 {t('brokers.heroTitleHighlight', 'Brokers 2026')}
               </span>
             </motion.h1>
@@ -169,13 +169,13 @@ export default function BrokersPromotionalPage() {
             >
               <a
                 href="#brokers-list"
-                className="inline-flex items-center gap-2 px-10 py-4 rounded-full border border-white/20 hover:border-[#FF6B00]/40 text-white text-sm transition-all"
+                className="inline-flex items-center gap-2 px-10 py-4 rounded-full border border-white/20 hover:border-primary/40 text-white text-sm transition-all"
               >
                 {t('brokers.compareBrokers', 'Compare Brokers')} <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="#why-trust"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-white/20 hover:border-[#FF6B00]/40 text-white text-sm transition-all"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-white/20 hover:border-primary/40 text-white text-sm transition-all"
               >
                 {t('brokers.methodology', 'Our Methodology')} <ChevronRight className="w-4 h-4" />
               </a>
@@ -193,7 +193,7 @@ export default function BrokersPromotionalPage() {
                   key={stat.label}
                   className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.07] backdrop-blur"
                 >
-                  <stat.icon className="w-5 h-5 text-[#FF6B00]" />
+                  <stat.icon className="w-5 h-5 text-primary" />
                   <span className="text-xl font-black text-white">{stat.value}</span>
                   <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">{stat.label}</span>
                 </div>
@@ -209,7 +209,7 @@ export default function BrokersPromotionalPage() {
             {/* Section header + search */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-12">
               <div>
-                <p className="text-xs font-bold text-[#FF6B00] uppercase tracking-widest mb-2">{t('brokers.curated', 'Curated Picks')}</p>
+                <p className="text-xs font-bold text-primary uppercase tracking-widest mb-2">{t('brokers.curated', 'Curated Picks')}</p>
                 <h2 className="text-3xl sm:text-4xl text-white">{t('brokers.featured', 'Featured Broker Partners')}</h2>
                 <p className="text-sm text-zinc-400 mt-1 max-w-md">
                   Every broker has passed our multi-tier regulatory, execution, and transparency audit.
@@ -223,18 +223,18 @@ export default function BrokersPromotionalPage() {
                   placeholder={t('brokers.searchPlaceholder', 'Search by name or country...')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B00]/50 transition-colors"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-primary/50 transition-colors"
                 />
               </div>
             </div>
 
             {loading ? (
               <div className="flex flex-col items-center justify-center py-24">
-                <Loader2 className="w-10 h-10 text-[#FF6B00] animate-spin mb-4" />
+                <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
                 <p className="text-zinc-400 text-sm animate-pulse font-medium">{t('common.loading', 'Loading...')}</p>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="py-24 text-center rounded-3xl border border-white/10 bg-[#0C0C10]/40 backdrop-blur-2xl">
+              <div className="py-24 text-center rounded-3xl border border-white/10 bg-panel-dark/40 backdrop-blur-2xl">
                 <ShieldCheck className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
                 <h3 className="text-xl font-bold text-white mb-2">
                   {search ? t('brokers.noMatch', 'No brokers matched your search') : t('brokers.none', 'No Brokers Available')}
@@ -267,19 +267,19 @@ export default function BrokersPromotionalPage() {
                       transition={{ duration: 0.5, delay: (index % 6) * 0.07 }}
                       className={`relative flex flex-col rounded-3xl overflow-hidden border backdrop-blur-xl transition-all duration-300 group ${
                         isTop
-                          ? 'border-[#FF6B00]/50 bg-gradient-to-b from-[#FF6B00]/15 via-[#0C0C10]/80 to-[#0C0C10]/95 shadow-[0_0_50px_rgba(255,107,0,0.2)] md:scale-[1.03] z-10'
-                          : 'border-white/[0.05] bg-[#0C0C10]/40 hover:border-white/20 hover:bg-[#0C0C10]/60 shadow-xl'
+                          ? 'border-primary/50 bg-gradient-to-b from-primary/15 via-panel-dark/80 to-panel-dark/95 shadow-[0_0_50px_rgba(var(--rgb-primary), 0.2)] md:scale-[1.03] z-10'
+                          : 'border-white/[0.05] bg-panel-dark/40 hover:border-white/20 hover:bg-panel-dark/60 shadow-xl'
                       }`}
                     >
                       {/* Top accent stripe for #1 */}
                       {isTop && (
-                        <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#FF6B00] to-[#FFB800]" />
+                        <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-primary to-brand-sage" />
                       )}
 
                       {/* #1 floating badge */}
                       {isTop && (
                         <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-20">
-                          <div className="flex items-center gap-1.5 bg-gradient-to-r from-[#FF6B00] to-[#FFB800] text-black px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg">
+                          <div className="flex items-center gap-1.5 bg-gradient-to-r from-primary to-brand-sage text-black px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg">
                             <Award className="w-3 h-3" />
                             #1 Rated
                           </div>
@@ -296,7 +296,7 @@ export default function BrokersPromotionalPage() {
                                 <img src={broker.logo} alt={broker.name} className="max-w-full max-h-full object-contain" />
                               </div>
                             ) : (
-                              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FF6B00] to-[#FFB800] flex items-center justify-center text-white font-black text-xl shadow-lg flex-shrink-0">
+                              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-brand-sage flex items-center justify-center text-white font-black text-xl shadow-lg flex-shrink-0">
                                 {broker.name?.charAt(0)}
                               </div>
                             )}
@@ -304,7 +304,7 @@ export default function BrokersPromotionalPage() {
                               <h3 className="text-base font-bold text-white leading-tight">{broker.name}</h3>
                               {broker.country && (
                                 <p className="text-xs text-zinc-400 flex items-center gap-1 mt-0.5">
-                                  <Globe className="w-3 h-3 text-[#FF6B00]" /> {broker.country}
+                                  <Globe className="w-3 h-3 text-primary" /> {broker.country}
                                 </p>
                               )}
                               {/* Status badge */}
@@ -324,7 +324,7 @@ export default function BrokersPromotionalPage() {
                           {/* Rating */}
                           <div className="flex flex-col items-end flex-shrink-0">
                             <div className="flex items-center gap-1">
-                              <Star className="w-4 h-4 fill-[#FF6B00] text-[#FF6B00]" />
+                              <Star className="w-4 h-4 fill-primary text-primary" />
                               <span className="font-black text-lg text-white">{broker.rating ?? '—'}</span>
                             </div>
                             <span className="text-[10px] text-zinc-500">{broker.reviewCount ?? 0} reviews</span>
@@ -334,7 +334,7 @@ export default function BrokersPromotionalPage() {
                         {/* ─ Key Stats Grid ─ */}
                         <div className="mb-5 grid grid-cols-3 gap-2">
                           {[
-                            { label: 'Min Deposit', value: broker.minimumDeposit ? `$${broker.minimumDeposit}` : '—', color: 'text-[#FF6B00]' },
+                            { label: 'Min Deposit', value: broker.minimumDeposit ? `$${broker.minimumDeposit}` : '—', color: 'text-primary' },
                             { label: 'Leverage', value: broker.leverage || '—', color: 'text-emerald-400' },
                             { label: 'Spreads', value: broker.spreads || '—', color: 'text-sky-400' },
                           ].map((stat) => (
@@ -368,7 +368,7 @@ export default function BrokersPromotionalPage() {
                           <div className="flex-grow space-y-2.5 mb-6">
                             {parsedFeatures.slice(0, 5).map((feature: string, i: number) => (
                               <div key={i} className="flex items-start gap-2.5">
-                                <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${isTop ? 'text-[#FF6B00]' : 'text-emerald-400'}`} />
+                                <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${isTop ? 'text-primary' : 'text-emerald-400'}`} />
                                 <span className="text-xs text-zinc-300 leading-snug">{feature}</span>
                               </div>
                             ))}
@@ -383,8 +383,8 @@ export default function BrokersPromotionalPage() {
                             rel="noopener noreferrer"
                             className={`w-full py-3 rounded-xl text-sm text-center flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98] ${
                               isTop
-                                ? 'bg-gradient-to-r from-[#FF6B00] to-[#FFB800] text-white shadow-[0_0_20px_rgba(255,107,0,0.35)]'
-                                : 'bg-white/[0.05] hover:bg-white/[0.1] border border-white/20 hover:border-[#FF6B00]/30 text-white'
+                                ? 'bg-gradient-to-r from-primary to-brand-sage text-white shadow-[0_0_20px_rgba(var(--rgb-primary), 0.35)]'
+                                : 'bg-white/[0.05] hover:bg-white/[0.1] border border-white/20 hover:border-primary/30 text-white'
                             }`}
                           >
                             Open Account <ExternalLink className="w-3.5 h-3.5" />
@@ -407,15 +407,15 @@ export default function BrokersPromotionalPage() {
 
         {/* ══ COMPARISON TABLE ══ */}
         {!loading && brokers.length > 0 && (
-          <section className="py-16 px-4 sm:px-6 bg-[#0A0A0E]/60">
+          <section className="py-16 px-4 sm:px-6 bg-panel-dark/60">
             <div className="max-w-7xl mx-auto">
               <div className="text-center mb-10">
-                <p className="text-xs font-bold text-[#FF6B00] uppercase tracking-widest mb-2">{t('brokers.comparisonLabel', 'Side by Side')}</p>
+                <p className="text-xs font-bold text-primary uppercase tracking-widest mb-2">{t('brokers.comparisonLabel', 'Side by Side')}</p>
                 <h2 className="text-3xl sm:text-4xl text-white">{t('brokers.comparisonTitle', 'Quick Comparison')}</h2>
                 <p className="text-sm text-zinc-400 mt-1">Compare key metrics across all our featured brokers at a glance.</p>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-white/[0.07] bg-[#0C0C10]/40 backdrop-blur-xl">
+              <div className="overflow-x-auto rounded-2xl border border-white/[0.07] bg-panel-dark/40 backdrop-blur-xl">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-white/[0.06]">
@@ -433,18 +433,18 @@ export default function BrokersPromotionalPage() {
                       <tr
                         key={broker.id}
                         className={`border-b border-white/[0.04] last:border-0 transition-colors ${
-                          i === 0 ? 'bg-[#FF6B00]/[0.04]' : 'hover:bg-white/[0.02]'
+                          i === 0 ? 'bg-primary/[0.04]' : 'hover:bg-white/[0.02]'
                         }`}
                       >
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
                             {i === 0 && (
-                              <span className="text-[9px] font-black text-[#FF6B00] bg-[#FF6B00]/10 border border-[#FF6B00]/20 px-2 py-0.5 rounded-full uppercase tracking-wider">#1</span>
+                              <span className="text-[9px] font-black text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full uppercase tracking-wider">#1</span>
                             )}
                             {broker.logo ? (
                               <img src={broker.logo} alt={broker.name} className="w-7 h-7 object-contain bg-white rounded-lg p-0.5" />
                             ) : (
-                              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF6B00] to-[#FFB800] flex items-center justify-center text-white font-bold text-xs">
+                              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-brand-sage flex items-center justify-center text-white font-bold text-xs">
                                 {broker.name?.charAt(0)}
                               </div>
                             )}
@@ -454,14 +454,14 @@ export default function BrokersPromotionalPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-center font-bold text-[#FF6B00] text-xs">
+                        <td className="px-4 py-4 text-center font-bold text-primary text-xs">
                           {broker.minimumDeposit ? `$${broker.minimumDeposit}` : '—'}
                         </td>
                         <td className="px-4 py-4 text-center font-bold text-emerald-400 text-xs">{broker.leverage || '—'}</td>
                         <td className="px-4 py-4 text-center font-bold text-sky-400 text-xs">{broker.spreads || '—'}</td>
                         <td className="px-4 py-4 text-center">
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-white">
-                            <Star className="w-3 h-3 fill-[#FF6B00] text-[#FF6B00]" />
+                            <Star className="w-3 h-3 fill-primary text-primary" />
                             {broker.rating ?? '—'}
                           </span>
                         </td>
@@ -472,8 +472,8 @@ export default function BrokersPromotionalPage() {
                             rel="noopener noreferrer"
                             className={`inline-flex items-center gap-1 px-4 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
                               i === 0
-                                ? 'bg-gradient-to-r from-[#FF6B00] to-[#FFB800] text-white'
-                                : 'border border-white/20 text-zinc-300 hover:border-[#FF6B00]/40 hover:text-white'
+                                ? 'bg-gradient-to-r from-primary to-brand-sage text-white'
+                                : 'border border-white/20 text-zinc-300 hover:border-primary/40 hover:text-white'
                             }`}
                           >
                             Open <ExternalLink className="w-2.5 h-2.5" />
@@ -492,7 +492,7 @@ export default function BrokersPromotionalPage() {
         <section id="why-trust" className="py-20 px-4 sm:px-6">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-14">
-              <p className="text-xs font-bold text-[#FF6B00] uppercase tracking-widest mb-3">{t('brokers.standards', 'Our Standards')}</p>
+              <p className="text-xs font-bold text-primary uppercase tracking-widest mb-3">{t('brokers.standards', 'Our Standards')}</p>
               <h2 className="text-4xl sm:text-5xl text-white mb-4">{t('brokers.trustTitle', 'Why Trust Our Recommendations?')}</h2>
               <p className="text-zinc-400 max-w-xl mx-auto text-sm">
                 Our rigorous multi-tier selection process ensures you only trade with the very best.
@@ -507,11 +507,11 @@ export default function BrokersPromotionalPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.08 }}
-                  className="relative p-7 rounded-3xl border border-white/10 bg-[#0C0C10]/40 hover:border-[#FF6B00]/40 hover:bg-[#0C0C10]/60 backdrop-blur transition-all duration-300 group"
+                  className="relative p-7 rounded-3xl border border-white/10 bg-panel-dark/40 hover:border-primary/40 hover:bg-panel-dark/60 backdrop-blur transition-all duration-300 group"
                 >
                   <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                  <div className="p-3 rounded-2xl bg-[#FF6B00]/10 border border-[#FF6B00]/20 inline-flex mb-5 group-hover:bg-[#FF6B00]/20 transition-colors">
-                    <item.icon className="w-6 h-6 text-[#FF6B00]" />
+                  <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20 inline-flex mb-5 group-hover:bg-primary/20 transition-colors">
+                    <item.icon className="w-6 h-6 text-primary" />
                   </div>
                   <h3 className="text-base font-semibold text-white mb-2">{item.title}</h3>
                   <p className="text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
@@ -524,11 +524,11 @@ export default function BrokersPromotionalPage() {
         {/* ══ CTA BANNER ══ */}
         <section className="py-20 px-4 sm:px-6">
           <div className="max-w-5xl mx-auto">
-            <div className="relative rounded-[2.5rem] overflow-hidden bg-gradient-to-br from-[#0C0C10]/80 via-[#0C0C10]/50 to-[#111116]/80 border border-[#FF6B00]/30 backdrop-blur p-12 sm:p-16 text-center shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+            <div className="relative rounded-[2.5rem] overflow-hidden bg-gradient-to-br from-panel-dark/80 via-panel-dark/50 to-card-dark/80 border border-primary/30 backdrop-blur p-12 sm:p-16 text-center shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
               <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#FF6B00]/10 rounded-full blur-[100px]" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-primary/10 rounded-full blur-[100px]" />
               </div>
-              <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF6B00]/50 to-transparent" />
+              <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
               <div className="relative z-10">
                 <h2 className="text-4xl sm:text-5xl text-white mb-4 leading-tight font-bold">
                   Start Trading With The Best
@@ -540,13 +540,13 @@ export default function BrokersPromotionalPage() {
                 <div className="flex flex-wrap justify-center gap-4">
                   <a
                     href="#brokers-list"
-                    className="inline-flex items-center gap-2 px-10 py-4 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FFB800] text-white font-extrabold text-sm shadow-[0_0_30px_rgba(255,107,0,0.35)] hover:scale-105 transition-transform"
+                    className="inline-flex items-center gap-2 px-10 py-4 rounded-full bg-gradient-to-r from-primary to-brand-sage text-white font-extrabold text-sm shadow-[0_0_30px_rgba(var(--rgb-primary), 0.35)] hover:scale-105 transition-transform"
                   >
                     View All Brokers <ArrowRight className="w-4 h-4" />
                   </a>
                   <Link
                     href="/services"
-                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-white/20 hover:border-[#FF6B00]/40 text-white font-semibold text-sm transition-all"
+                    className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-white/20 hover:border-primary/40 text-white font-semibold text-sm transition-all"
                   >
                     Explore Our Services <ArrowRight className="w-4 h-4" />
                   </Link>

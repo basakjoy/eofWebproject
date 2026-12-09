@@ -86,7 +86,7 @@ export default function RegisterPage() {
             className="mb-12 inline-flex items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
           >
             <LogoIcon size={32} />
-            <span className="text-xl font-black uppercase tracking-tight text-[#0c243c]">Empire of Forex</span>
+            <span className="text-xl font-black uppercase tracking-tight text-brand-deep">Empire of Forex</span>
           </Link>
 
           <h1 className="mb-3 text-3xl font-bold tracking-tight text-gray-900">

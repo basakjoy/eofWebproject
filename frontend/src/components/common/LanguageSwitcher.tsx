@@ -75,12 +75,12 @@ export default function LanguageSwitcher() {
         aria-expanded={open}
         aria-label={`${t('common.chooseLanguage', 'Choose language')}: ${current.nativeLabel}`}
         whileTap={{ scale: 0.97 }}
-        className="group flex h-10 items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.045] px-3 text-xs font-semibold text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[background,border-color,box-shadow,color] duration-200 hover:border-[#FF6B00]/35 hover:bg-white/[0.075] hover:text-white hover:shadow-[0_6px_20px_rgba(0,0,0,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B00]/50"
+        className="group flex h-10 items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-100/80 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-[background,border-color,box-shadow,color] duration-200 hover:border-primary/35 hover:bg-slate-200/80 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:border-white/[0.09] dark:bg-white/[0.045] dark:text-white/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-primary/35 dark:hover:bg-white/[0.075] dark:hover:text-white"
       >
         <motion.span
           animate={{ rotate: open ? 18 : 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-          className="flex text-[#FF8A32]"
+          className="flex text-primary"
         >
           <Globe size={15} aria-hidden="true" />
         </motion.span>
@@ -99,7 +99,7 @@ export default function LanguageSwitcher() {
         <ChevronDown
           size={13}
           aria-hidden="true"
-          className={`text-white/40 transition-transform duration-200 ${open ? 'rotate-180 text-[#FF8A32]' : ''}`}
+          className={`text-slate-400 transition-transform duration-200 dark:text-white/40 ${open ? 'rotate-180 text-primary' : ''}`}
         />
       </motion.button>
 
@@ -116,7 +116,7 @@ export default function LanguageSwitcher() {
           exit={{ opacity: 0, y: -5, scale: 0.98 }}
           transition={{ duration: 0.17, ease: 'easeOut' }}
           style={{ transformOrigin: 'top right' }}
-          className="absolute right-0 z-50 mt-2 min-w-[12rem] overflow-hidden rounded-xl border border-white/[0.11] bg-[#111116]/95 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.48)] backdrop-blur-2xl"
+          className="absolute right-0 z-50 mt-2 min-w-[12rem] overflow-hidden rounded-xl border border-slate-200/90 bg-white/95 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.18)] backdrop-blur-2xl dark:border-white/[0.11] dark:bg-card-dark/95 dark:shadow-[0_18px_45px_rgba(0,0,0,0.48)]"
         >
           {options.map((option, index) => {
             const selected = option.value === locale;
@@ -133,17 +133,17 @@ export default function LanguageSwitcher() {
                 transition={{ duration: 0.16, delay: index * 0.025 }}
                 whileHover={{ x: 2 }}
                 className={`flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-xs outline-none transition-[background,color] duration-150 ${
-                  index === activeIndex ? 'bg-white/[0.075]' : 'hover:bg-white/[0.045]'
-                } ${selected ? 'font-semibold text-[#FF8A32]' : 'font-medium text-white/75'}`}
+                  index === activeIndex ? 'bg-slate-100 dark:bg-white/[0.075]' : 'hover:bg-slate-50 dark:hover:bg-white/[0.045]'
+                } ${selected ? 'font-semibold text-primary' : 'font-medium text-slate-700 dark:text-white/75'}`}
               >
                 <span className="flex min-w-0 flex-col items-start gap-0.5">
                   <span>{option.nativeLabel}</span>
-                  <span className="text-[10px] font-normal text-white/35">{option.label}</span>
+                  <span className="text-[10px] font-normal text-slate-400 dark:text-white/35">{option.label}</span>
                 </span>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.04] text-sm" aria-hidden="true">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-sm dark:bg-white/[0.04]" aria-hidden="true">
                   {option.flag}
                 </span>
-                {selected && <Check size={14} aria-hidden="true" className="shrink-0 text-[#FF8A32]" />}
+                {selected && <Check size={14} aria-hidden="true" className="shrink-0 text-primary" />}
               </motion.li>
             );
           })}

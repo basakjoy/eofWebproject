@@ -163,7 +163,7 @@ export default function RefinedProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#030305]">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <RefreshCw className="w-8 h-8 text-fiery-orange animate-spin" />
       </div>
     );

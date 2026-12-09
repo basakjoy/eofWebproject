@@ -51,7 +51,7 @@ export default function InvestmentForm() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-          <Wallet className="w-5 h-5" style={{ color: "#0D73ED" }} />
+          <Wallet className="w-5 h-5" style={{ color: "var(--color-primary)" }} />
         </div>
         <div>
           <h3 className="font-display font-semibold" style={{ color: "#1e293b" }}>
@@ -102,8 +102,8 @@ export default function InvestmentForm() {
         </div>
 
         {/* ROI Display */}
-        <div className="p-4 rounded-lg" style={{ backgroundColor: "rgba(13, 115, 237, 0.1)", border: "1px solid rgba(13, 115, 237, 0.2)" }}>
-          <div className="flex items-center gap-2 mb-2" style={{ color: "#0D73ED" }}>
+        <div className="p-4 rounded-lg" style={{ backgroundColor: "rgba(var(--rgb-primary), 0.1)", border: "1px solid rgba(var(--rgb-primary), 0.2)" }}>
+          <div className="flex items-center gap-2 mb-2" style={{ color: "var(--color-primary)" }}>
             <TrendingUp className="w-4 h-4" />
             <span className="text-sm font-medium">
               {t('investments.profitEarned', 'Estimated Total Returns')}
@@ -127,7 +127,7 @@ export default function InvestmentForm() {
         <button
           onClick={handleInvest}
           className="w-full text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2"
-          style={{ backgroundColor: "#0D73ED" }}
+          style={{ backgroundColor: "var(--color-primary)" }}
         >
           {t('investments.newDeposit', 'Invest Now')}
           <ArrowRight className="w-4 h-4" />

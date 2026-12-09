@@ -14,7 +14,7 @@ export const adminApi = {
   },
 
   // Users Management
-  getAllUsers: async (options?: { limit?: number; offset?: number }) => {
+  getAllUsers: async (options?: { limit?: number; offset?: number; category?: 'members'; search?: string }) => {
     try {
       const response = await apiClient.get('/admin/users', { params: options });
       return response.data;
@@ -35,10 +35,12 @@ export const adminApi = {
   },
 
   createUser: async (userData: {
+    username: string;
     email: string;
+    phone?: string;
     password: string;
     name: string;
-    role?: 'user' | 'admin' | 'trader';
+    role?: 'user' | 'investor' | 'premium' | 'admin' | 'trader' | 'super_admin' | 'marketing_admin' | 'signal_admin' | 'content_admin' | 'analyst';
     permissions?: string[];
   }) => {
     try {
@@ -52,7 +54,7 @@ export const adminApi = {
 
   updateUser: async (
     userId: string,
-    data: { name?: string; role?: string; permissions?: string[]; status?: string }
+    data: { name?: string; username?: string; phone?: string; role?: string; permissions?: string[]; status?: string; passwordConfirm?: string }
   ) => {
     try {
       const response = await apiClient.put(`/admin/users/${userId}`, data);

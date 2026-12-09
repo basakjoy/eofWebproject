@@ -131,6 +131,8 @@ model User {
   withdrawalLimits           WithdrawalLimit?
   withdrawalsApproved        Withdrawal[]             @relation("approvedBy")
   withdrawalsCreated         Withdrawal[]             @relation("createdBy")
+  tradeHistoryUploads        TradeHistoryRecord[]     @relation("TradeHistoryUploader")
+  tradeHistoryFiles          TradeHistoryFile[]       @relation("TradeHistoryFileUploader")
   refreshTokens              RefreshToken[]
   passwordResetTokens        PasswordResetToken[]
 
@@ -296,6 +298,41 @@ model Investment {
   @@index([userId, createdAt])
   @@index([userId, status])
   @@map("investments")
+}
+
+model TradeHistoryRecord {
+  id             String            @id @default(cuid())
+  sourceKey      String            @unique
+  clientDateTime DateTime
+  pair           String
+  move           String
+  entryPoint     Decimal           @db.Decimal(20, 10)
+  condition      String
+  exitPoint      String?
+  pnl            Decimal           @db.Decimal(15, 2)
+  exitTime       DateTime?
+  uploadedById   String?
+  fileId         String?
+  createdAt      DateTime          @default(now())
+  uploadedBy     User?             @relation("TradeHistoryUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  file           TradeHistoryFile? @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([clientDateTime])
+  @@index([fileId])
+  @@map("trade_history_records")
+}
+
+model TradeHistoryFile {
+  id           String               @id
+  originalName String
+  isPublished  Boolean              @default(true)
+  uploadedById String?
+  createdAt    DateTime             @default(now())
+  uploadedBy   User?                @relation("TradeHistoryFileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  records      TradeHistoryRecord[]
+
+  @@index([createdAt])
+  @@map("trade_history_files")
 }
 
 model Transaction {

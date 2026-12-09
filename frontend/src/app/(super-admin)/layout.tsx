@@ -6,6 +6,7 @@ import {
   Activity,
   BarChart3,
   BriefcaseBusiness,
+  Clock3,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -33,7 +34,7 @@ const navigationGroups = [
   {
     label: 'Admin Management',
     links: [
-      { label: 'Administrators', href: '/super-admin#administrator-access', icon: ShieldCheck },
+      { label: 'Administrators', href: '/super-admin/admins', icon: ShieldCheck },
       { label: 'Create administrator', href: '/super-admin#create-administrator', icon: Users },
       { label: 'Access Logs', href: '/super-admin/access-logs', icon: Activity },
     ],
@@ -43,6 +44,7 @@ const navigationGroups = [
     links: [
       { label: 'User management', href: '/super-admin/users', icon: Users },
       { label: 'Analytics', href: '/super-admin/analytics', icon: BarChart3 },
+      { label: 'Trade history', href: '/super-admin/trade-history', icon: Clock3 },
       { label: 'Signal manager', href: '/super-admin/signals', icon: TrendingUp },
       { label: 'Investment controls', href: '/super-admin/investments', icon: PiggyBank },
     ],
@@ -137,7 +139,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
   if (!isAuthorized) {
     return (
       <div
-        className="flex min-h-screen items-center justify-center bg-[#080b12] text-sm text-slate-400"
+        className="flex min-h-screen items-center justify-center bg-panel-dark text-sm text-slate-400"
         role="status"
       >
         Checking super-admin access…
@@ -146,14 +148,14 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <div className="min-h-screen bg-[#080b12] text-slate-100 lg:flex">
+    <div className="min-h-screen bg-panel-dark text-slate-100 lg:flex">
       <a
         href="#main-content"
         className="sr-only z-[60] rounded-md bg-amber-300 px-4 py-3 font-semibold text-slate-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to main content
       </a>
-      <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-[#0b1019] lg:flex lg:flex-col">
+      <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-panel-dark lg:flex lg:flex-col">
         <Link
           href="/super-admin"
           className="flex h-[76px] items-center gap-3 border-b border-white/10 px-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
@@ -188,7 +190,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 border-b border-white/10 bg-[#080b12]/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 border-b border-white/10 bg-panel-dark/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex min-h-11 items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <button
@@ -232,7 +234,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
           />
           <aside
             id="super-admin-mobile-navigation"
-            className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-white/10 bg-[#0b1019] shadow-2xl"
+            className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-white/10 bg-panel-dark shadow-2xl"
           >
             <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-5">
               <Link

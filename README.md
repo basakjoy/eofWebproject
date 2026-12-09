@@ -44,11 +44,27 @@ npm install
 npm run dev
 ```
 
-## Docker Compose
+## Run and Share with Docker (Windows)
 
-```bash
-docker compose -f frontend/docker-compose.yml up --build
+Start Docker Desktop, then run this from the repository root in PowerShell:
+
+```powershell
+.\frontend\start-docker.ps1
 ```
+
+The script creates `frontend/.env` with strong local secrets if it does not exist, then starts PostgreSQL, Redis, database migrations, the API, the Next.js app, Nginx, and a Cloudflare Quick Tunnel. The app is available locally at <http://localhost:8080>.
+
+To get the public URL, run this from `frontend/`:
+
+```powershell
+docker compose logs -f cloudflared
+```
+
+Copy the `https://...trycloudflare.com` URL from the log. The tunnel URL is temporary and may change after a restart. Your computer, Docker Desktop, and internet connection must remain available while others use the link. All app routes, including Admin and Super Admin login pages, are reachable through the tunnel; protected pages and APIs still require valid application credentials.
+
+The Docker setup uses a fresh, persistent database volume and does not import data or staff accounts from another database. New users can register; create or import staff accounts separately before using the Admin or Super Admin dashboards. Uploaded files and database contents persist across restarts. Stop the services with `docker compose down` from `frontend/`; do not add `-v` unless you intend to delete the persisted database and uploads. The generated `frontend/.env` is ignored by Git; do not share or commit it.
+
+Google sign-in and password-reset email delivery require valid OAuth or SMTP settings in `frontend/.env`. If SMTP is configured, set `FRONTEND_URL` to the current tunnel URL and recreate the backend services so password-reset links use the public address.
 
 ## Production Notes
 
@@ -57,6 +73,15 @@ The API uses Express middleware for security, CORS, rate limiting, uploads, and 
 ## Admin and Super-Admin Access
 
 The existing `/admin` area remains the standard admin dashboard. The separate `/super-admin` control center is restricted by the backend to accounts with the `super_admin` role or the `admin` role plus `SUPER_ADMIN` scope. Super admins can create admins and super admins, assign and update module permissions, suspend or reactivate admin accounts, open platform-management tools, and inspect administrator API activity. Administrators without super-admin access are redirected away from this control center.
+
+For local development, run the admin and super-admin frontends in separate terminals from `frontend/`:
+
+```bash
+npm run dev:admin       # http://localhost:3001/admin
+npm run dev:super-admin # http://localhost:3002/super-admin
+```
+
+The alternate port scripts use separate Next.js build directories. Build each area with `npm run build:admin` or `npm run build:super-admin`, then start it with the matching `npm run start:*` command. The API CORS configuration must include both frontend origins when deploying these ports.
 
 API activity records include the request method, path, status, duration, IP address, and authenticated actor when available. Request bodies are not recorded. Username-only accounts cannot use email-based password recovery, so issue and store their credentials securely.
 

@@ -13,7 +13,7 @@ export default function SpreadsSection() {
   ];
 
   return (
-    <section className="py-24 bg-[#020817] relative border-t border-white/5 overflow-hidden">
+    <section className="py-24 bg-background relative border-t border-white/5 overflow-hidden">
       <div className="container mx-auto px-6">
         
         <div className="text-center mb-16">

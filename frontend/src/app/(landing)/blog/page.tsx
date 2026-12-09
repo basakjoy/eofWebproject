@@ -49,13 +49,13 @@ function FeaturedArticleHero({ article }: { article: BlogArticle }) {
   return (
     <Link
       href={`/blog/${article.slug}`}
-      className="group relative flex min-h-[460px] md:min-h-[520px] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-[#0C0C10]/60 backdrop-blur-2xl shadow-2xl transition-all duration-500 hover:border-fiery-orange/40"
+      className="group relative flex min-h-[460px] md:min-h-[520px] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 bg-panel-dark/60 backdrop-blur-2xl shadow-2xl transition-all duration-500 hover:border-fiery-orange/40"
     >
       <div
         className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
         style={{ backgroundImage: article.imageUrl ? `url(${article.imageUrl})` : undefined }}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#030305] via-[#030305]/70 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
       <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-fiery-orange/40 to-transparent" />
 
       <div className="relative z-10 p-8 sm:p-12 max-w-3xl">
@@ -105,22 +105,22 @@ function ArticleCard({ article }: { article: BlogArticle }) {
   return (
     <Link
       href={`/blog/${article.slug}`}
-      className="group relative flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0C0C10]/40 hover:bg-[#0C0C10]/70 hover:border-fiery-orange/40 backdrop-blur-2xl shadow-xl transition-all duration-300 overflow-hidden"
+      className="group relative flex flex-col justify-between rounded-3xl border border-white/10 bg-panel-dark/40 hover:bg-panel-dark/70 hover:border-fiery-orange/40 backdrop-blur-2xl shadow-xl transition-all duration-300 overflow-hidden"
     >
       <div>
-        <div className="relative h-52 w-full overflow-hidden bg-[#0C0C10]">
+        <div className="relative h-52 w-full overflow-hidden bg-panel-dark">
           {article.imageUrl ? (
             <div
               className="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
               style={{ backgroundImage: `url(${article.imageUrl})` }}
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-fiery-orange/10 via-[#0C0C10] to-fiery-amber/10 flex items-center justify-center">
+            <div className="w-full h-full bg-gradient-to-br from-fiery-orange/10 via-panel-dark to-fiery-amber/10 flex items-center justify-center">
               <Newspaper className="w-10 h-10 text-fiery-orange/40" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C10] via-transparent to-transparent" />
-          <span className="absolute top-4 left-4 inline-flex items-center px-3 py-1 rounded-full bg-[#030305]/80 border border-white/10 text-[10px] font-bold text-fiery-orange backdrop-blur-md">
+          <div className="absolute inset-0 bg-gradient-to-t from-panel-dark via-transparent to-transparent" />
+          <span className="absolute top-4 left-4 inline-flex items-center px-3 py-1 rounded-full bg-background/80 border border-white/10 text-[10px] font-bold text-fiery-orange backdrop-blur-md">
             {article.category}
           </span>
         </div>
@@ -193,7 +193,7 @@ function SidebarRow({ article }: { article: BlogArticle }) {
 // Card Skeleton
 function CardSkeleton() {
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#0C0C10]/40 p-6 space-y-4 animate-pulse">
+    <div className="rounded-3xl border border-white/10 bg-panel-dark/40 p-6 space-y-4 animate-pulse">
       <div className="h-44 bg-zinc-800/50 rounded-2xl" />
       <div className="h-4 bg-zinc-800/50 rounded w-3/4" />
       <div className="h-3 bg-zinc-800/50 rounded w-full" />
@@ -273,7 +273,7 @@ export default function BlogPage() {
   const sidebarTrending = [...articles].sort((a, b) => b.viewCount - a.viewCount).slice(0, 4);
 
   return (
-    <div className="w-full min-h-screen bg-[#030305] text-white font-poppins overflow-x-hidden">
+    <div className="w-full min-h-screen bg-background text-white font-poppins overflow-x-hidden">
 
       {/* ── Ambient Background & Image Overlay ── */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
@@ -282,10 +282,10 @@ export default function BlogPage() {
           alt="Markets Background"
           className="w-full h-full object-cover opacity-20 mix-blend-luminosity scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#030305]/70 via-[#030305]/85 to-[#030305]" />
-        <div className="absolute -top-40 right-[-15%] w-[800px] h-[800px] bg-[#FF6B00]/10 rounded-full blur-[150px]" />
-        <div className="absolute top-[40%] left-[-10%] w-[600px] h-[600px] bg-[#FF3D00]/8 rounded-full blur-[150px]" />
-        <div className="absolute bottom-[-10%] right-[10%] w-[600px] h-[600px] bg-[#FF6B00]/10 rounded-full blur-[150px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
+        <div className="absolute -top-40 right-[-15%] w-[800px] h-[800px] bg-primary/10 rounded-full blur-[150px]" />
+        <div className="absolute top-[40%] left-[-10%] w-[600px] h-[600px] bg-brand-deep/8 rounded-full blur-[150px]" />
+        <div className="absolute bottom-[-10%] right-[10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px]" />
       </div>
 
       <div className="relative z-10">
@@ -310,7 +310,7 @@ export default function BlogPage() {
               className="text-5xl sm:text-7xl lg:text-[5.5rem] text-white leading-[1.05] tracking-tight mb-6"
             >
               {heroTitleWords[0] ?? 'Market'}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF8C00] to-[#FFB800]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-brand-sage to-brand-sage">
                 {heroTitleWords.slice(1).join(' ') || 'Insights'}
               </span>
             </motion.h1>
@@ -339,7 +339,7 @@ export default function BlogPage() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder={t('blog.searchPlaceholder', 'Search market reports, strategies, or topics...')}
-                  className="w-full bg-[#0C0C10]/60 border border-white/10 rounded-full pl-11 pr-10 py-3.5 text-sm text-white placeholder-zinc-500 backdrop-blur-xl focus:outline-none focus:border-fiery-orange/50 transition-all shadow-xl"
+                  className="w-full bg-panel-dark/60 border border-white/10 rounded-full pl-11 pr-10 py-3.5 text-sm text-white placeholder-zinc-500 backdrop-blur-xl focus:outline-none focus:border-fiery-orange/50 transition-all shadow-xl"
                 />
                 {searchInput && (
                   <button
@@ -450,7 +450,7 @@ export default function BlogPage() {
                   ))}
                 </div>
               ) : (
-                <div className="py-20 text-center rounded-3xl border border-white/10 bg-[#0C0C10]/40 backdrop-blur-2xl">
+                <div className="py-20 text-center rounded-3xl border border-white/10 bg-panel-dark/40 backdrop-blur-2xl">
                   <Newspaper className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
                   <h3 className="text-lg font-bold text-white mb-1">{t('Blog.noArticles', 'No articles found')}</h3>
                   <p className="text-xs text-zinc-400">{t('blog.noArticlesHint', 'Try adjusting your search criteria or category filter.')}</p>
@@ -462,7 +462,7 @@ export default function BlogPage() {
             <aside className="space-y-8">
 
               {/* Trending Articles Widget */}
-              <div className="p-6 rounded-3xl border border-white/10 bg-[#0C0C10]/40 backdrop-blur-2xl shadow-xl">
+              <div className="p-6 rounded-3xl border border-white/10 bg-panel-dark/40 backdrop-blur-2xl shadow-xl">
                 <h3 className="text-base font-bold text-white mb-5 flex items-center gap-2 border-b border-white/10 pb-3">
                   <TrendingUp className="w-4 h-4 text-fiery-orange" />
                   Trending Reads
@@ -475,7 +475,7 @@ export default function BlogPage() {
               </div>
 
               {/* Topics / Tags Widget */}
-              <div className="p-6 rounded-3xl border border-white/10 bg-[#0C0C10]/40 backdrop-blur-2xl shadow-xl">
+              <div className="p-6 rounded-3xl border border-white/10 bg-panel-dark/40 backdrop-blur-2xl shadow-xl">
                 <h3 className="text-base font-bold text-white mb-5 flex items-center gap-2 border-b border-white/10 pb-3">
                   <Tag className="w-4 h-4 text-fiery-orange" />
                   Explore Categories
@@ -501,7 +501,7 @@ export default function BlogPage() {
               </div>
 
               {/* Newsletter Subscription Widget */}
-              <div className="relative p-8 rounded-3xl border border-fiery-orange/30 bg-gradient-to-br from-[#0C0C10]/90 via-[#0C0C10]/60 to-[#111116]/90 backdrop-blur-2xl shadow-2xl overflow-hidden">
+              <div className="relative p-8 rounded-3xl border border-fiery-orange/30 bg-gradient-to-br from-panel-dark/90 via-panel-dark/60 to-card-dark/90 backdrop-blur-2xl shadow-2xl overflow-hidden">
                 <div className="absolute top-0 right-0 w-36 h-36 bg-fiery-orange/10 blur-[50px] rounded-full pointer-events-none" />
                 <h3 className="text-xl font-bold text-white mb-2 leading-snug">
                   {t('blog.newsletterTitle', 'Get Daily Market Signals & Research')}
@@ -534,7 +534,7 @@ export default function BlogPage() {
               <button
                 onClick={() => setPage(Math.max(0, page - 1))}
                 disabled={page === 0}
-                className="px-5 py-2.5 rounded-full border border-white/10 bg-[#0C0C10]/60 text-xs font-bold text-zinc-300 hover:border-fiery-orange/30 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="px-5 py-2.5 rounded-full border border-white/10 bg-panel-dark/60 text-xs font-bold text-zinc-300 hover:border-fiery-orange/30 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 Previous
               </button>
@@ -546,7 +546,7 @@ export default function BlogPage() {
                     className={`w-9 h-9 rounded-full text-xs font-extrabold transition-all ${
                       page === i
                         ? 'bg-gradient-to-r from-fiery-orange to-fiery-amber text-white shadow-fiery'
-                        : 'border border-white/10 bg-[#0C0C10]/60 text-zinc-400 hover:border-white/30 hover:text-white'
+                        : 'border border-white/10 bg-panel-dark/60 text-zinc-400 hover:border-white/30 hover:text-white'
                     }`}
                   >
                     {i + 1}
@@ -556,7 +556,7 @@ export default function BlogPage() {
               <button
                 onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
                 disabled={page >= totalPages - 1}
-                className="px-5 py-2.5 rounded-full border border-white/10 bg-[#0C0C10]/60 text-xs font-bold text-zinc-300 hover:border-fiery-orange/30 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="px-5 py-2.5 rounded-full border border-white/10 bg-panel-dark/60 text-xs font-bold text-zinc-300 hover:border-fiery-orange/30 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 Next
               </button>

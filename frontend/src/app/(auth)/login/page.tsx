@@ -17,7 +17,7 @@ export default function LoginPage() {
           <div className="flex items-center mb-10">
             <Link href={getLocalizedPath('/home', locale)} className="flex items-center gap-2">
               <LogoIcon size={32} />
-              <span className="text-xl font-black text-[#0c243c] tracking-tight uppercase">Empire of Forex</span>
+              <span className="text-xl font-black text-brand-deep tracking-tight uppercase">Empire of Forex</span>
             </Link>
           </div>
           
@@ -34,6 +34,16 @@ export default function LoginPage() {
 
         <div className="my-6">
           <LoginForm />
+        </div>
+
+        <div className="flex justify-center gap-4 text-xs font-semibold text-gray-500">
+          <Link href="/admin/login" className="transition-colors hover:text-gray-900">
+            Admin sign in
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/super-admin/login" className="transition-colors hover:text-gray-900">
+            Super Admin sign in
+          </Link>
         </div>
 
         <div className="mt-8 text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest leading-relaxed">

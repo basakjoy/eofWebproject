@@ -1,5 +1,12 @@
 import apiClient from './api';
 
+export interface PortfolioAnalyticsData {
+  portfolioGrowth: { date: string; value: number }[];
+  weeklyPnl: { date: string; pnl: number }[];
+  hasPortfolioData: boolean;
+  hasWeeklyPnl: boolean;
+}
+
 // Comprehensive Investment & Portfolio API Wrapper
 export const investmentApi = {
   // Portfolio Overview
@@ -9,6 +16,16 @@ export const investmentApi = {
       return response.data;
     } catch (error) {
       console.error('Error fetching portfolio overview:', error);
+      throw error;
+    }
+  },
+
+  getPortfolioAnalytics: async (userId: string): Promise<{ success: boolean; data: PortfolioAnalyticsData }> => {
+    try {
+      const response = await apiClient.get(`/investments/portfolio/analytics/${userId}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching portfolio analytics:', error);
       throw error;
     }
   },
@@ -71,6 +88,22 @@ export const investmentApi = {
       return response.data;
     } catch (error) {
       console.error('Error creating investment:', error);
+      throw error;
+    }
+  },
+
+  // Create an investment for an investor from staff user management.
+  createManualInvestment: async (data: {
+    userId: string;
+    amount: number;
+    plan: string;
+    roiPercent?: number;
+  }) => {
+    try {
+      const response = await apiClient.post('/investments/admin', data);
+      return response.data;
+    } catch (error) {
+      console.error('Error creating manual investment:', error);
       throw error;
     }
   },
